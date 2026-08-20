@@ -1,0 +1,249 @@
+# ==================================================
+# Options
+# ==================================================
+setopt AUTO_CD
+setopt INTERACTIVE_COMMENTS
+setopt HIST_FCNTL_LOCK
+setopt HIST_IGNORE_ALL_DUPS
+setopt SHARE_HISTORY
+
+setopt IGNORE_EOF              # 防 Ctrl+D 意外退出
+setopt NO_BEEP                 # 静音，不响铃
+setopt AUTO_PUSHD              # cd 自动入目录栈
+setopt PUSHD_IGNORE_DUPS       # 目录栈去重
+setopt HIST_IGNORE_SPACE
+setopt HIST_REDUCE_BLANKS
+setopt HIST_VERIFY
+
+unsetopt AUTO_REMOVE_SLASH
+unsetopt HIST_EXPIRE_DUPS_FIRST
+setopt EXTENDED_HISTORY
+
+# ==================================================
+# PATH
+# ==================================================
+# Prefer native Homebrew prefix on Apple Silicon / Intel
+if [[ -d /opt/homebrew/bin ]]; then
+  path=(/opt/homebrew/bin /opt/homebrew/sbin $path)
+elif [[ -d /usr/local/bin ]]; then
+  path=(/usr/local/bin /usr/local/sbin $path)
+fi
+
+path=(
+  "$HOME/.local/bin"
+  "$PNPM_HOME"
+  "$HOME/go/bin"
+  "$HOME/.cargo/bin"
+  "$HOME/Documents/nvim/bin"
+  "/opt/homebrew/opt/llvm/bin"
+  "$HOME/Desktop/yazi/target/release"
+  $path
+)
+
+typeset -U path PATH
+export PATH
+
+# ==================================================
+# Internal helpers
+# ==================================================
+
+# Detect a usable Homebrew prefix without spawning `brew` unless needed.
+__detect_brew_prefix() {
+  if [[ -n "${__ZSH_BREW_PREFIX:-}" ]]; then
+    print -r -- "$__ZSH_BREW_PREFIX"
+    return 0
+  fi
+
+  if [[ -d /opt/homebrew ]]; then
+    __ZSH_BREW_PREFIX="/opt/homebrew"
+  elif [[ -d /usr/local/Homebrew || -d /usr/local/Cellar || -d /usr/local/bin ]]; then
+    __ZSH_BREW_PREFIX="/usr/local"
+  elif command -v brew >/dev/null 2>&1; then
+    __ZSH_BREW_PREFIX="$(brew --prefix 2>/dev/null)"
+  else
+    __ZSH_BREW_PREFIX=""
+  fi
+
+  print -r -- "$__ZSH_BREW_PREFIX"
+}
+
+# Return first existing file from candidates.
+__first_existing_file() {
+  local candidate
+  for candidate in "$@"; do
+    [[ -f "$candidate" ]] && { print -r -- "$candidate"; return 0; }
+  done
+  return 1
+}
+
+# Return first existing dir from candidates.
+__first_existing_dir() {
+  local candidate
+  for candidate in "$@"; do
+    [[ -d "$candidate" ]] && { print -r -- "$candidate"; return 0; }
+  done
+  return 1
+}
+
+# Source the first matching file. Quiet by default.
+# Usage:
+#   __source_first "label" "/path/a" "/path/b"
+__source_first() {
+  local label="$1"
+  shift
+
+  local target
+  target="$(__first_existing_file "$@")" || return 1
+  source "$target"
+}
+
+# Prepend the first matching dir into fpath
+# Usage:
+#   __prepend_fpath_first "label" "/dir/a" "/dir/b"
+__prepend_fpath_first() {
+  local label="$1"
+  shift
+
+  local target
+  target="$(__first_existing_dir "$@")" || return 1
+  fpath=("$target" $fpath)
+}
+
+# ==================================================
+# Common locations
+# ==================================================
+typeset -g BREW_PREFIX
+BREW_PREFIX="$(__detect_brew_prefix)"
+
+typeset -g ZSH_PLUGIN_ROOT_XDG
+typeset -g ZSH_PLUGIN_ROOT_BREW
+
+ZSH_PLUGIN_ROOT_XDG="${ZSHAREDIR:-$HOME/.local/share/zsh}"
+ZSH_PLUGIN_ROOT_BREW="${BREW_PREFIX:+$BREW_PREFIX/share}"
+
+# ==================================================
+# Completion / ZLE
+# ==================================================
+autoload -Uz compinit
+autoload -Uz edit-command-line
+zmodload zsh/complist
+
+# compinit 缓存：只在 completions 变化时重编译，提速 ~200ms
+typeset -g ZSH_COMPDUMP="$ZSHAREDIR/.zcompdump"
+
+# zsh-completions (directory -> fpath) — 必须在 compinit 之前，否则缓存不完整
+__prepend_fpath_first "zsh-completions" \
+  "$ZSH_PLUGIN_ROOT_BREW/zsh-completions/src" \
+  "$ZSH_PLUGIN_ROOT_XDG/zsh-completions/src"
+
+compinit -d "$ZSH_COMPDUMP"
+zle -N edit-command-line
+
+# fzf:
+# Official modern integration is `source <(fzf --zsh)` when fzf exists.
+# Fallback to static scripts if command is unavailable but files exist.
+if command -v fzf >/dev/null 2>&1; then
+  source <(fzf --zsh)
+else
+  [[ $- == *i* ]] && __source_first "fzf completion" \
+    "$ZSH_PLUGIN_ROOT_BREW/fzf/shell/completion.zsh" \
+    "$ZSH_PLUGIN_ROOT_BREW/fzf/completion.zsh" \
+    "$ZSH_PLUGIN_ROOT_XDG/fzf/completion.zsh"
+
+  __source_first "fzf key-bindings" \
+    "$ZSH_PLUGIN_ROOT_BREW/fzf/shell/key-bindings.zsh" \
+    "$ZSH_PLUGIN_ROOT_BREW/fzf/key-bindings.zsh" \
+    "$ZSH_PLUGIN_ROOT_XDG/fzf/key-bindings.zsh"
+fi
+
+# autosuggestions
+__source_first "zsh-autosuggestions" \
+  "$ZSH_PLUGIN_ROOT_BREW/zsh-autosuggestions/zsh-autosuggestions.zsh" \
+  "$ZSH_PLUGIN_ROOT_XDG/zsh-autosuggestions/zsh-autosuggestions.zsh"
+
+# history substring search
+__source_first "zsh-history-substring-search" \
+  "$ZSH_PLUGIN_ROOT_BREW/zsh-history-substring-search/zsh-history-substring-search.zsh" \
+  "$ZSH_PLUGIN_ROOT_XDG/zsh-history-substring-search/zsh-history-substring-search.zsh"
+
+# syntax highlighting should be loaded near the end
+__source_first "zsh-syntax-highlighting" \
+  "$ZSH_PLUGIN_ROOT_BREW/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" \
+  "$ZSH_PLUGIN_ROOT_XDG/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+
+# Optional workaround suggested by Homebrew caveat
+if [[ -n "$BREW_PREFIX" ]] && [[ -d "$BREW_PREFIX/share/zsh-syntax-highlighting/highlighters" ]]; then
+  export ZSH_HIGHLIGHT_HIGHLIGHTERS_DIR="$BREW_PREFIX/share/zsh-syntax-highlighting/highlighters"
+fi
+
+# ==================================================
+# Completion styles
+# ==================================================
+zstyle ":completion:*:*:*:*:*" menu select
+zstyle ":completion:*" use-cache yes
+zstyle ":completion:*" special-dirs true
+zstyle ":completion:*" squeeze-slashes true
+zstyle ":completion:*" file-sort change
+zstyle ":completion:*" matcher-list \
+  "m:{[:lower:][:upper:]}={[:upper:][:lower:]}" \
+  "r:|=*" \
+  "l:|=* r:|=*"
+
+# 分组显示 — tab 补全时显示分类标题（命令/文件/选项…）
+zstyle ":completion:*" group-name ""
+zstyle ":completion:*" verbose yes
+zstyle ":completion:*:descriptions" format "%F{blue}%d%f"
+zstyle ":completion:*:warnings" format "%F{red}no matches%f"
+zstyle ":completion:*" rehash true
+
+# ==================================================
+# Your local config files (guarded)
+# ==================================================
+[[ -f "$ZDOTDIR/keymap.zsh" ]] && source "$ZDOTDIR/keymap.zsh"
+
+
+
+# ═══════════════════════════════════════════════════════════════════
+# Tmux auto-attach (interactive terminals auto-enter tmux)
+# Uses default layout script to create named windows on first start.
+# ═══════════════════════════════════════════════════════════════════
+if [[ -z "$TMUX" ]] && [[ -n "$PS1" ]] && command -v tmux >/dev/null 2>&1; then
+  # Try to attach existing session; if none, create default layout
+  tmux attach-session 2>/dev/null || exec ~/.config/tmux/scripts/tmux-default-layout.sh main
+fi
+[[ -f "$ZDOTDIR/tabtab/pnpm.zsh" ]] && source "$ZDOTDIR/tabtab/pnpm.zsh"
+[[ -f "$ZDOTDIR/function.zsh" ]] && source "$ZDOTDIR/function.zsh"
+
+# ==================================================
+# Tool init
+# ==================================================
+if command -v starship >/dev/null 2>&1; then
+  eval "$(starship init zsh)"
+fi
+
+if command -v zoxide >/dev/null 2>&1; then
+  eval "$(zoxide init zsh)"
+fi
+
+# ==================================================
+# Cleanup helper functions / temp vars
+# ==================================================
+unset BREW_PREFIX
+unset ZSH_PLUGIN_ROOT_XDG
+unset ZSH_PLUGIN_ROOT_BREW
+
+unfunction __detect_brew_prefix
+unfunction __first_existing_file
+unfunction __first_existing_dir
+unfunction __source_first
+unfunction __prepend_fpath_first
+export PATH="$HOME/.hermes/bin:$PATH"
+
+# Created by `pipx` on 2026-06-01 07:00:01
+export PATH="$PATH:/Users/eitan/.hermes/profiles/lucky/home/.local/bin"
+
+# Created by `pipx` on 2026-07-14 02:47:58
+export PATH="$PATH:/Users/eitan/.local/bin"
+
+# Unity CLI
+. "/Users/eitan/.unity/env"

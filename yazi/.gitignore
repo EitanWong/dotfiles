@@ -1,0 +1,9 @@
+# Package downloads are reproducible from package.toml. Keep only the local
+# Apple flavor and the local folder-rules plugin in version control.
+flavors/*
+!flavors/apple-system.yazi/
+!flavors/apple-system.yazi/**
+
+plugins/*
+!plugins/folder-rules.yazi/
+!plugins/folder-rules.yazi/**

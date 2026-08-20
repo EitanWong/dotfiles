@@ -1,0 +1,67 @@
+# This repository lives inside ~/.config. Keep it allowlisted so unrelated app
+# state, credentials, and caches can never be staged accidentally.
+*
+
+!.gitignore
+!README.md
+!starship.toml
+
+!gh/
+gh/*
+!gh/config.yml
+
+!git/
+git/*
+!git/ignore
+
+!ghostty/
+!ghostty/**
+
+!lazygit/
+!lazygit/**
+
+!nvim/
+!nvim/**
+
+!tmux/
+!tmux/**
+
+!yazi/
+!yazi/**
+
+!zsh/
+!zsh/**
+
+# macOS and editor state
+**/.DS_Store
+*.tmp
+*.swp
+*.swo
+
+# Neovim runtime output
+.nvimlog
+nvim/init.lua.tmp
+
+# Zsh history, sessions, completions, and compiled files
+zsh/.history
+zsh/.zsh_history
+zsh/.zsh_sessions/
+zsh/.zcompdump*
+zsh/.zcompcache/
+zsh/*.zwc
+zsh/tabtab/
+
+# tmux plugins and local session state
+tmux/plugins/
+tmux/resurrect/
+
+# Local verification artifacts for Ghostty
+ghostty/config.original
+ghostty/config.apple-original
+ghostty/config.modified
+ghostty/DIFF_FILE
+ghostty/VERIFICATION.txt
+ghostty/ROLLBACK.sh
+
+# Authentication stays local even when the gh directory is allowlisted.
+gh/hosts.yml

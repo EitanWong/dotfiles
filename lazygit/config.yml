@@ -1,0 +1,94 @@
+gui:
+  sidePanelWidth: 0.2
+  expandFocusedSidePanel: true
+  language: en
+  mouseEvents: false
+  nerdFontsVersion: "3"
+  border: rounded
+  scrollHeight: 2
+  scrollOffMargin: 2
+  showRandomTip: false
+  showCommandLog: false
+  showPanelJumps: false
+  animateExplosion: false
+  theme:
+    activeBorderColor:
+      - blue
+      - bold
+    inactiveBorderColor:
+      - black
+    searchingActiveBorderColor:
+      - blue
+      - bold
+    optionsTextColor:
+      - blue
+    selectedLineBgColor:
+      - reverse
+    inactiveViewSelectedLineBgColor:
+      - bold
+    cherryPickedCommitFgColor:
+      - blue
+    cherryPickedCommitBgColor:
+      - default
+    markedBaseCommitFgColor:
+      - blue
+    markedBaseCommitBgColor:
+      - default
+    unstagedChangesColor:
+      - red
+    defaultFgColor:
+      - default
+update:
+  method: never
+notARepository: quit
+promptToReturnFromSubprocess: false
+keybinding:
+  universal:
+    prevItem-alt: i
+    nextItem-alt: e
+    prevBlock-alt: n
+    nextBlock-alt: o
+    nextBlock-alt2: <disabled>
+    prevBlock-alt2: <disabled>
+    scrollUpMain-alt1: I
+    scrollDownMain-alt1: E
+    scrollLeft: N
+    scrollRight: O
+    nextMatch: "-"
+    prevMatch: =
+    new: l
+    edit: k
+    openFile: <enter>
+    nextTab: <tab>
+    prevTab: <backtab>
+    undo: u
+    redo: U
+  status:
+    checkForUpdate: <disabled>
+  files:
+    ignoreFile: .
+  branches:
+    viewGitFlowOptions: I
+    setUpstream: s
+  commits:
+    moveUpCommit: <c-u>
+    moveDownCommit: <c-e>
+    startInteractiveRebase: I
+  main:
+    editSelectHunk: <disabled>
+  submodules:
+    init: c
+customCommands:
+  - key: v
+    context: localBranches
+    loadingText: Checking out GitHub Pull Request...
+    command: gh pr checkout {{.Form.PullRequestNumber}}
+    prompts:
+      - type: menuFromCommand
+        title: Which PR do you want to check out?
+        key: PullRequestNumber
+        command: >-
+          gh pr list --json number,title,headRefName,updatedAt --template '{{`{{range .}}{{printf "#%v: %s - %s (%s)" .number .title .headRefName (timeago .updatedAt)}}{{end}}`}}'
+        filter: "#(?P<number>[0-9]+): (?P<title>.+) - (?P<ref_name>[^ ]+).*"
+        valueFormat: "{{.number}}"
+        labelFormat: '{{"#" | black | bold}}{{.number | blue | bold}} {{.title | yellow | bold}}{{" [" | black | bold}}{{.ref_name | green}}{{"]" | black | bold}}'

@@ -1,0 +1,55 @@
+"$schema" = "https://yazi-rs.github.io/schemas/yazi.json"
+
+[mgr]
+ratio          = [ 1, 3, 4 ]
+linemode       = "size"
+show_hidden    = true
+show_symlink   = true
+sort_by        = "natural"
+sort_dir_first = true
+scrolloff      = 4
+
+[preview]
+wrap       = "yes"
+max_width  = 600
+max_height = 600
+# Ghostty falls back to chafa for ANSI image previews inside tmux.
+image_filter = "lanczos3"
+prefilter_paths = ["node_modules", ".git", "vendor", "__pycache__", ".cache", "target"]
+
+[opener]
+edit = [
+	{ run = '${EDITOR:=vi} "$@"', desc = "$EDITOR", block = true },
+	{ run = 'code "$@"', orphan = true },
+]
+play = [
+	{ run = 'mpv --force-window "$@"' },
+	{ run = 'iina --no-stdin "$@"' },
+	{ run = '''mediainfo "$1"; echo "Press enter to exit"; read''', block = true, desc = "Show media info" }
+]
+extract = [
+	{ run = 'ya pub extract --list "$@"', desc = "Extract here" },
+	{ run = 'open -a MacZip "$1"', orphan = true, desc = "MacZip" }
+]
+subtitle = [
+	{ run = ''' echo sub-add "'$0'" | socat - /tmp/mpv.sock ''', desc = "Add sub to MPV" },
+	{ run = ''' opencc -c tw2sp -i "$1" -o "$1" ''', desc = "TW to SC" },
+]
+
+[open]
+prepend_rules = [
+	{ url = "*.{ass,srt,ssa,sty,sup,vtt}", use = [ "subtitle", "edit" ] },
+]
+
+[tasks]
+image_alloc = 0
+image_bound = [ 0, 0 ]
+
+[plugin]
+prepend_fetchers = [
+	{ id = "git", url = "*", run = "git" },
+	{ id = "git", url = "*/", run = "git" },
+
+	{ id = "mactag", url = "*", run = "mactag" },
+	{ id = "mactag", url = "*/", run = "mactag" },
+]

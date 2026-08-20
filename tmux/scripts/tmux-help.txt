@@ -1,0 +1,100 @@
+╔══════════════════════════════════════════════════════════════╗
+║                    TMUX KEYBINDING HELP                     ║
+║              Prefix: C-a   (press ? again to close)         ║
+╚══════════════════════════════════════════════════════════════╝
+
+═══ PANE NAVIGATION ═══════════════════════════════════════════
+
+  n / e / i / o        Navigate panes  ←↓↑→
+  C-n / C-e / C-i / C-o  Resize pane by 5
+  N / E / I / O        Swap pane with neighbor
+  z                    Zoom/unzoom current pane
+  Q                    Display pane numbers
+  x                    Kill current pane
+  y                    Toggle synchronize-panes (type in all panes)
+  M                    Mark current pane (for move/join target)
+  ,                    Set pane title
+
+═══ LAYOUT ════════════════════════════════════════════════════
+
+  \                     Cycle through pane layouts
+  C-t                  Rotate panes in current window
+
+═══ WINDOWS ════════════════════════════════════════════════════
+
+  h                    New window (same directory)
+  Tab                  Jump to previous/last window
+  M-n / M-o            Previous / next window (Colemak)
+  C-h / C-l            Previous / next window (legacy alias)
+  H                    Move window left
+  L                    Move window right
+  r                    Rename window
+  C-x                  Kill window
+
+═══ SPLITS ═════════════════════════════════════════════════════
+
+  -                    Horizontal split (left/right)
+  =                    Vertical split (top/bottom)
+
+═══ SESSIONS ═══════════════════════════════════════════════════
+
+  s                    Visual session tree (zoomed, with pane preview)
+  C-s                  Session tree in floating popup (doesn't disrupt workspace)
+  a                    New session
+  R                    Rename session
+  q                    Kill current session (with confirmation)
+
+═══ COPY MODE ══════════════════════════════════════════════════
+
+  [ or Escape/Enter    Enter copy mode
+  n / e / i / o        Move cursor  ←↓↑→
+  N / E / I / O        Line edge / move 5 rows
+  h / H                Next / previous search match
+  j                    Jump to next word
+  v                    Begin selection
+  y                    Copy selection (exits copy mode)
+  /                    Search forward
+  ?                    Search backward
+  - / =                Next / previous search match
+  Escape               Cancel search / exit copy mode
+  Enter                Copy selection and exit
+
+═══ UTILITIES ══════════════════════════════════════════════════
+
+  f                    tmux-fzf selector (sessions/windows/panes/cmds)
+  F                    tmux-fuzzback — fuzzy search scrollback buffer
+  g                    extrakto — fuzzy-find & copy/insert text from screen
+  P                    tmux-floax — floating scratchpad terminal
+  p                    Paste buffer
+  C-p                  Choose from paste buffers
+  S                    Save session (tmux-resurrect)
+  C-b                  Restore session (tmux-resurrect)
+  b                    Toggle status bar on/off
+  C-r                  Reload tmux configuration
+  m                    Toggle window activity monitoring
+  ;                    Command prompt (type tmux commands directly)
+  d                    Detach from session
+
+═══ PLUGINS ════════════════════════════════════════════════════
+
+  tmux-fzf (prefix+f)  Interactive session/window/pane/command picker
+  tmux-fuzzback (F)    Fuzzy search terminal scrollback, jump to match
+  extrakto (g)         Fuzzy-find any visible text and copy (Enter) or insert (Tab)
+  tmux-floax (P)       Floating scratchpad terminal (toggle with P)
+  tmux-yank            Select + y in copy mode → system clipboard
+  tmux-open            Open file paths under cursor
+  tmux-resurrect       Save: prefix+S / Restore: prefix+C-b
+  tmux-continuum       Auto-saves sessions every 15 min, restores on start
+  tmux-logging         prefix+W=toggle pipe-pane / M-p=save visible / M-P=save history
+  tmux-sensible        Sensible tmux defaults (active)
+  tmux-better-mouse    Enhanced mouse support (resize panes, select paths)
+  tmux-autoreload      Auto-reloads tmux.conf on file save (via fswatch)
+  tmux-which-key       prefix+Space — interactive keybinding menu
+
+═══ WINDOW/ALT BINDINGS ═══════════════════════════════════════
+
+  Alt+n / Alt+o        Previous / next window
+  Alt+N / Alt+O        Move window left / right
+
+─────────────────────────────────────────────────────────────────
+  Press q, Escape, or C-c  to close this help window.
