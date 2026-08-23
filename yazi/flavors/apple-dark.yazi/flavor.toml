@@ -1,0 +1,251 @@
+# Apple dark appearance for regular macOS glass.
+# Bright system accents stay reserved for emphasis while primary text remains
+# warm white and secondary text stays on Apple's gray scale.
+# vim:fileencoding=utf-8:foldmethod=marker
+
+# : Manager {{{
+
+[mgr]
+cwd = { fg = "#64d2ff" }
+
+# Find
+find_keyword  = { fg = "#ffd60a", bold = true, italic = true, underline = true }
+find_position = { fg = "#c77dff", bg = "#232326", bold = true, italic = true }
+
+# Marker
+marker_copied   = { fg = "#161617", bg = "#30d158", bold = true }
+marker_cut      = { fg = "#161617", bg = "#ff453a", bold = true }
+marker_marked   = { fg = "#161617", bg = "#64d2ff", bold = true }
+marker_selected = { fg = "#161617", bg = "#ffd60a", bold = true }
+
+# Count
+count_copied   = { fg = "#161617", bg = "#30d158", bold = true }
+count_cut      = { fg = "#161617", bg = "#ff453a", bold = true }
+count_selected = { fg = "#161617", bg = "#ffd60a", bold = true }
+
+# Border
+border_symbol = "│"
+border_style  = { fg = "#6e6e73" }
+
+# : }}}
+
+
+# : Tabs {{{
+
+[tabs]
+active   = { fg = "#161617", bg = "#409cff", bold = true }
+inactive = { fg = "#a1a1a6", bg = "#232326" }
+sep_inner = { open = "", close = "" }
+sep_outer = { open = "", close = "" }
+
+# : }}}
+
+
+# : Mode {{{
+
+[mode]
+
+normal_main = { fg = "#161617", bg = "#409cff", bold = true }
+normal_alt  = { fg = "#a1a1a6", bg = "#232326" }
+
+# Select mode
+select_main = { fg = "#161617", bg = "#64d2ff", bold = true }
+select_alt  = { fg = "#64d2ff", bg = "#232326" }
+
+# Unset mode
+unset_main = { fg = "#161617", bg = "#ff6961", bold = true }
+unset_alt  = { fg = "#ff6961", bg = "#232326" }
+
+# : }}}
+
+
+# : Indicator of the hovered file {{{
+
+[indicator]
+parent  = { fg = "#f5f5f7", bg = "#304d72", bold = true }
+current = { fg = "#161617", bg = "#409cff", bold = true }
+preview = { fg = "#161617", bg = "#64d2ff", underline = true }
+padding = { open = "", close = "" }
+
+# : }}}
+
+
+# : Status bar {{{
+
+[status]
+overall   = {}
+sep_left  = { open = "", close = "" }
+sep_right = { open = "", close = "" }
+
+# Permissions
+perm_sep   = { fg = "#a1a1a6" }
+perm_type  = { fg = "#409cff" }
+perm_read  = { fg = "#ffd60a" }
+perm_write = { fg = "#ff6961" }
+perm_exec  = { fg = "#30d158" }
+
+# Progress
+progress_label  = { fg = "#f5f5f7", bold = true }
+progress_normal = { fg = "#30d158", bg = "#232326" }
+progress_error  = { fg = "#ff6961", bg = "#4a2020" }
+
+# : }}}
+
+
+# : Pick {{{
+
+[pick]
+border   = { fg = "#6e6e73" }
+active   = { fg = "#161617", bg = "#409cff", bold = true }
+inactive = { fg = "#a1a1a6", bg = "#232326" }
+
+# : }}}
+
+
+# : Input {{{
+
+[input]
+border   = { fg = "#6e6e73" }
+title    = {}
+value    = {}
+selected = { fg = "#161617", bg = "#409cff", bold = true }
+
+# : }}}
+
+
+# : Completion {{{
+
+[cmp]
+border = { fg = "#6e6e73" }
+active = { fg = "#161617", bg = "#409cff", bold = true }
+inactive = { fg = "#a1a1a6", bg = "#232326" }
+
+# : }}}
+
+
+# : Tasks {{{
+
+[tasks]
+border  = { fg = "#6e6e73" }
+title   = {}
+hovered = { fg = "#161617", bg = "#409cff", bold = true }
+
+# : }}}
+
+
+# : Which {{{
+
+[which]
+mask            = { fg = "#f5f5f7", bg = "#232326" }
+cand            = { fg = "#409cff" }
+rest            = { fg = "#a1a1a6" }
+desc            = { fg = "#c77dff" }
+separator       = "  "
+separator_style = { fg = "#6e6e73" }
+
+# : }}}
+
+
+# : Confirmation {{{
+
+[confirm]
+border     = { fg = "#409cff" }
+title      = { fg = "#409cff", bold = true }
+body       = { fg = "#f5f5f7", bg = "#232326" }
+list       = { fg = "#f5f5f7", bg = "#232326" }
+btn_yes    = { fg = "#161617", bg = "#409cff", bold = true }
+btn_no     = { fg = "#a1a1a6", bg = "#232326" }
+btn_labels = [ "  Yes  ", "  No  " ]
+
+# : }}}
+
+
+# : Help {{{
+
+[help]
+on      = { fg = "#64d2ff" }
+run     = { fg = "#c77dff" }
+hovered = { fg = "#161617", bg = "#64d2ff", bold = true }
+footer  = { fg = "#f5f5f7", bg = "#232326" }
+
+# : }}}
+
+
+# : Spotter {{{
+
+[spot]
+border   = { fg = "#6e6e73" }
+title    = { fg = "#409cff" }
+tbl_col  = { fg = "#64d2ff" }
+tbl_cell = { fg = "#f5f5f7", bg = "#232326" }
+
+# : }}}
+
+
+# : Notification {{{
+
+[notify]
+title_info  = { fg = "#30d158" }
+title_warn  = { fg = "#ffd60a" }
+title_error = { fg = "#ff6961" }
+
+# : }}}
+
+
+# : File-specific styles {{{
+
+[filetype]
+
+rules = [
+	# Image
+	{ mime = "image/*", fg = "#64d2ff" },
+	# Media
+	{ mime = "{audio,video}/*", fg = "#ffd60a" },
+	# Archive
+	{ mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#c77dff" },
+	# Document
+	{ mime = "application/{pdf,doc,rtf}", fg = "#30d158" },
+	# Virtual file system
+	{ mime = "vfs/{absent,stale}", fg = "#a1a1a6" },
+	# Fallback
+	{ url = "*", fg = "#f5f5f7" },
+	{ url = "*/", fg = "#409cff" },
+]
+
+# : }}}
+
+[icon]
+
+dirs = [
+	{ name = ".config", text = "", fg = "#c77dff" },
+	{ name = ".git", text = "", fg = "#64d2ff" },
+	{ name = ".github", text = "", fg = "#409cff" },
+	{ name = ".npm", text = "", fg = "#409cff" },
+	{ name = "Desktop", text = "", fg = "#64d2ff" },
+	{ name = "Development", text = "", fg = "#64d2ff" },
+	{ name = "Documents", text = "", fg = "#64d2ff" },
+	{ name = "Downloads", text = "", fg = "#64d2ff" },
+	{ name = "Library", text = "", fg = "#64d2ff" },
+	{ name = "Movies", text = "", fg = "#64d2ff" },
+	{ name = "Music", text = "", fg = "#64d2ff" },
+	{ name = "Pictures", text = "", fg = "#64d2ff" },
+	{ name = "Public", text = "", fg = "#64d2ff" },
+	{ name = "Videos", text = "", fg = "#64d2ff" },
+]
+conds = [
+	# Special files
+	{ if = "orphan", text = "", fg = "#f5f5f7" },
+	{ if = "link", text = "", fg = "#a1a1a6" },
+	{ if = "block", text = "", fg = "#ff6961" },
+	{ if = "char", text = "", fg = "#ff6961" },
+	{ if = "fifo", text = "", fg = "#ff6961" },
+	{ if = "sock", text = "", fg = "#ff6961" },
+	{ if = "sticky", text = "", fg = "#ff6961" },
+	{ if = "dummy", text = "", fg = "#ff6961" },
+
+	# Fallback
+	{ if = "dir & hovered", text = "", fg = "#409cff" },
+	{ if = "dir", text = "", fg = "#409cff" },
+	{ if = "exec", text = "", fg = "#30d158" },
+	{ if = "!dir", text = "", fg = "#f5f5f7" },
+]

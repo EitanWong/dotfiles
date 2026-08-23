@@ -176,6 +176,30 @@ if [[ -n "$BREW_PREFIX" ]] && [[ -d "$BREW_PREFIX/share/zsh-syntax-highlighting/
   export ZSH_HIGHLIGHT_HIGHLIGHTERS_DIR="$BREW_PREFIX/share/zsh-syntax-highlighting/highlighters"
 fi
 
+# Keep shell feedback on the same semantic ANSI slots as Ghostty, so the
+# system appearance changes the palette without rewriting shell configuration.
+typeset -gA ZSH_HIGHLIGHT_STYLES
+ZSH_HIGHLIGHT_STYLES[command]='fg=4,bold'
+ZSH_HIGHLIGHT_STYLES[alias]='fg=4,bold'
+ZSH_HIGHLIGHT_STYLES[builtin]='fg=6'
+ZSH_HIGHLIGHT_STYLES[function]='fg=5,bold'
+ZSH_HIGHLIGHT_STYLES[precommand]='fg=4,underline'
+ZSH_HIGHLIGHT_STYLES[commandseparator]='fg=8'
+ZSH_HIGHLIGHT_STYLES[path]='fg=6,underline'
+ZSH_HIGHLIGHT_STYLES[globbing]='fg=5'
+ZSH_HIGHLIGHT_STYLES[assign]='fg=3'
+ZSH_HIGHLIGHT_STYLES[process-substitution]='fg=6'
+ZSH_HIGHLIGHT_STYLES[bracket-level-1]='fg=4'
+ZSH_HIGHLIGHT_STYLES[bracket-level-2]='fg=5'
+ZSH_HIGHLIGHT_STYLES[bracket-level-3]='fg=3'
+ZSH_HIGHLIGHT_STYLES[single-quoted-argument]='fg=2'
+ZSH_HIGHLIGHT_STYLES[double-quoted-argument]='fg=2'
+ZSH_HIGHLIGHT_STYLES[dollar-quoted-argument]='fg=2'
+ZSH_HIGHLIGHT_STYLES[reserved-word]='fg=5,bold'
+ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=1,bold,underline'
+ZSH_HIGHLIGHT_STYLES[comment]='fg=8,italic'
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=8'
+
 # ==================================================
 # Completion styles
 # ==================================================
@@ -192,8 +216,8 @@ zstyle ":completion:*" matcher-list \
 # 分组显示 — tab 补全时显示分类标题（命令/文件/选项…）
 zstyle ":completion:*" group-name ""
 zstyle ":completion:*" verbose yes
-zstyle ":completion:*:descriptions" format "%F{blue}%d%f"
-zstyle ":completion:*:warnings" format "%F{red}no matches%f"
+zstyle ":completion:*:descriptions" format "%F{blue}%B%d%b%f"
+zstyle ":completion:*:warnings" format "%F{red}%Bno matches%b%f"
 zstyle ":completion:*" rehash true
 
 # ==================================================
@@ -213,6 +237,48 @@ if [[ -z "$TMUX" ]] && [[ -n "$PS1" ]] && command -v tmux >/dev/null 2>&1; then
 fi
 [[ -f "$ZDOTDIR/tabtab/pnpm.zsh" ]] && source "$ZDOTDIR/tabtab/pnpm.zsh"
 [[ -f "$ZDOTDIR/function.zsh" ]] && source "$ZDOTDIR/function.zsh"
+
+# Yazi cannot query Ghostty's background through tmux reliably. Give it a
+# tiny appearance-specific config overlay while reusing the real config tree.
+__yazi_appearance_config() {
+  local mode root source item
+  mode="${YAZI_APPEARANCE:-}"
+  if [[ "$mode" != light && "$mode" != dark ]]; then
+    if [[ "$(defaults read -g AppleInterfaceStyle 2>/dev/null || true)" == "Dark" ]]; then
+      mode=dark
+    else
+      mode=light
+    fi
+  fi
+
+  if [[ -n "${YAZI_CONFIG_HOME:-}" ]]; then
+    print -r -- "$YAZI_CONFIG_HOME"
+    return 0
+  fi
+
+  source="${XDG_CONFIG_HOME:-$HOME/.config}/yazi"
+  root="${XDG_CACHE_HOME:-$HOME/.cache}/yazi/appearance-$mode/yazi"
+  mkdir -p "$root"
+  for item in init.lua keymap.toml yazi.toml package.toml cspell.json plugins flavors; do
+    [[ -e "$source/$item" || -L "$source/$item" ]] || continue
+    ln -sfn "$source/$item" "$root/$item"
+  done
+
+  {
+    print -r -- '"$schema" = "https://yazi-rs.github.io/schemas/theme.json"'
+    print -r -- ''
+    print -r -- '[flavor]'
+    print -r -- "dark = \"apple-$mode\""
+    print -r -- "light = \"apple-$mode\""
+  } >| "$root/theme.toml"
+  print -r -- "$root"
+}
+
+yazi() {
+  local config_home
+  config_home="$(__yazi_appearance_config)" || return
+  env YAZI_CONFIG_HOME="$config_home" command yazi "$@"
+}
 
 # ==================================================
 # Tool init
@@ -244,6 +310,3 @@ export PATH="$PATH:/Users/eitan/.hermes/profiles/lucky/home/.local/bin"
 
 # Created by `pipx` on 2026-07-14 02:47:58
 export PATH="$PATH:/Users/eitan/.local/bin"
-
-# Unity CLI
-. "/Users/eitan/.unity/env"

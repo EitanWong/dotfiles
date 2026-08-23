@@ -1,5 +1,5 @@
 "$schema" = "https://yazi-rs.github.io/schemas/theme.json"
 
 [flavor]
-dark  = "apple-system"
-light = "apple-system"
+dark  = "apple-dark"
+light = "apple-light"

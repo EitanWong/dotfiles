@@ -24,8 +24,9 @@ gui:
       - blue
     selectedLineBgColor:
       - reverse
-    inactiveViewSelectedLineBgColor:
       - bold
+    inactiveViewSelectedLineBgColor:
+      - reverse
     cherryPickedCommitFgColor:
       - blue
     cherryPickedCommitBgColor:

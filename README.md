@@ -29,13 +29,26 @@ The configuration follows three rules:
 ## Design system
 
 The active interface uses system neutrals, semantic status colors, blue accents,
-thin separators, and limited visual noise. Ghostty follows the macOS appearance;
-Neovim reapplies its palette after the terminal reports a light or dark
-background. tmux, Yazi, LazyGit, FZF, and Starship use adaptive ANSI colors so
-the same hierarchy remains readable in both modes.
+thin separators, rounded selection capsules, and limited visual noise. Ghostty
+follows the macOS appearance and runs a restrained Liquid Glass, bloom, and
+rounded block-cursor shader stack; tmux uses the same palette for a small set of
+rounded status capsules and rounded popups. Neovim reads the same appearance and
+reapplies its palette when the mode changes. Yazi, LazyGit, FZF, Starship, and
+Zsh use the same semantic ANSI roles so the hierarchy remains readable in both
+modes.
 
-The light palette keeps primary text at `#1d1d1f` on `#f5f5f7`. Selected
-controls use a deeper blue fill so white labels retain sufficient contrast.
+The light palette keeps primary text at `#1d1d1f` on `#f5f5f7`; its blue, cyan,
+green, yellow, orange, red, and purple accents are intentionally deep enough to
+remain legible through regular glass. Dark mode uses the matching Apple system
+accent set with warm-white text and quieter secondary grays. Selected controls
+use a deeper blue fill so white labels retain sufficient contrast.
+Neovim reads `AppleInterfaceStyle` at startup, checks again when focus returns,
+and polls while it is open; set `NVIM_THEME=light` or `NVIM_THEME=dark` to
+preview one mode explicitly. Yazi selects `apple-light` and `apple-dark`
+flavors independently, so file metadata does not depend on terminal ANSI
+defaults. Its zsh entry point creates a small cached overlay because tmux can
+hide Ghostty's background query; set `YAZI_APPEARANCE=light` or
+`YAZI_APPEARANCE=dark` to preview either flavor.
 
 ## Colemak key language
 

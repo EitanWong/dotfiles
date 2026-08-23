@@ -4,26 +4,29 @@
 # Typography
 font-family = JetBrainsMono Nerd Font Mono
 font-size = 14
-font-thicken = true
-font-thicken-strength = 140
+font-thicken = false
 font-feature = calt
 font-feature = liga
-adjust-cell-height = 5%
+adjust-cell-height = 4%
 
 # Apple-like adaptive palette — macOS appearance is the source of truth.
 # The paired themes use system neutrals, blue accents, and restrained separators.
 theme = light:liquid-light.conf,dark:liquid-dark.conf
 window-theme = system
 window-colorspace = display-p3
-minimum-contrast = 1.25
+# Keep authored semantic colors stable; both mode palettes are calibrated for
+# the native glass surface instead of being remapped at runtime.
+minimum-contrast = 1.0
 
-# A restrained material pass and cursor treatment sit above native macOS glass.
+# Liquid Glass stack: material sheen first, restrained bloom second, cursor last.
+# Each shader reads the previous pass through iChannel0 and keeps glyph contrast intact.
 custom-shader = ~/.config/ghostty/shaders/liquid-glass.glsl
+custom-shader = ~/.config/ghostty/shaders/bloom.glsl
 custom-shader = ~/.config/ghostty/shaders/liquid-glass-cursor.glsl
 custom-shader-animation = true
 
 # Native macOS glass (available on macOS 26+)
-background-opacity = 0.84
+background-opacity = 0.90
 background-opacity-cells = true
 background-blur = macos-glass-regular
 macos-titlebar-style = transparent
@@ -38,12 +41,11 @@ window-padding-color = extend
 window-save-state = always
 window-step-resize = false
 window-new-tab-position = current
-unfocused-split-opacity = 0.88
-split-divider-color = #8e8e93
+unfocused-split-opacity = 0.90
 split-preserve-zoom = navigation
 
-# Cursor and pointer
-cursor-style = bar
+# Cursor and pointer — a full cell lets the Liquid Glass pass draw a rounded capsule.
+cursor-style = block
 cursor-style-blink = true
 cursor-click-to-move = true
 mouse-hide-while-typing = true
@@ -51,7 +53,7 @@ mouse-scroll-multiplier = precision:1,discrete:3
 
 # Shell and terminal behavior
 shell-integration = zsh
-shell-integration-features = cursor,sudo,title,no-ssh-env,no-ssh-terminfo,path
+shell-integration-features = no-cursor,sudo,title,no-ssh-env,no-ssh-terminfo,path
 window-inherit-working-directory = true
 tab-inherit-working-directory = true
 split-inherit-working-directory = true

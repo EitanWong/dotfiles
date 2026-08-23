@@ -1,3 +1,4 @@
+# Keep prompt roles semantic; Ghostty supplies the light/dark contrast values.
 add_newline = false
 command_timeout = 800
 scan_timeout = 20
@@ -10,7 +11,7 @@ format = "[$path]($style)[$read_only]($read_only_style) "
 style = "bold blue"
 read_only = " ro"
 read_only_style = "red"
-truncation_length = 4
+truncation_length = 3
 truncate_to_repo = true
 truncation_symbol = "../"
 
@@ -18,7 +19,7 @@ truncation_symbol = "../"
 format = "[$symbol$branch(:$remote_branch)]($style) "
 symbol = "git:"
 style = "bright-black"
-truncation_length = 28
+truncation_length = 24
 
 [git_status]
 format = "([$all_status$ahead_behind]($style) )"

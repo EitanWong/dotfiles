@@ -5,7 +5,8 @@ return {
 		event = "VeryLazy",
 		opts = {
 			options = {
-				theme = require("apple_theme").lualine_theme(),
+				-- Re-evaluate the palette whenever `background` changes.
+				theme = function() return require("apple_theme").lualine_theme() end,
 				component_separators = "·",
 				section_separators = "",
 				globalstatus = true,

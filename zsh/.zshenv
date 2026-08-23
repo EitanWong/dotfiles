@@ -43,6 +43,7 @@ export LESSHISTFILE="$HOME/.config/less/.lesshst"
 export LESS="-i -J -g"
 
 export FZF_DEFAULT_COMMAND="fd $__FD_COMMAND"
+# FZF uses terminal ANSI slots so its picker follows Ghostty's appearance.
 export FZF_DEFAULT_OPTS="
 --layout=reverse --ansi --info=inline-right
 --prompt='› ' --pointer='›' --marker='•'

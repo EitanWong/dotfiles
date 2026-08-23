@@ -9,8 +9,8 @@ vim.opt.linebreak = true
 vim.opt.showbreak = "↳"
 vim.opt.whichwrap = "h,l,<,>"
 
-vim.opt.scrolloff = 5
-vim.opt.sidescrolloff = 5
+vim.opt.scrolloff = 8
+vim.opt.sidescrolloff = 8
 vim.opt.virtualedit = "block"
 
 -- Searching
@@ -32,7 +32,7 @@ vim.opt.foldexpr = "nvim_treesitter#foldexpr()"
 -- UI
 vim.opt.winblend = 0
 vim.opt.pumblend = 0
-vim.opt.pumheight = 15
+vim.opt.pumheight = 8
 
 vim.opt.showmode = false
 vim.opt.showcmd = false

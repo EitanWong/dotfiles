@@ -3,6 +3,10 @@
 flavors/*
 !flavors/apple-system.yazi/
 !flavors/apple-system.yazi/**
+!flavors/apple-light.yazi/
+!flavors/apple-light.yazi/**
+!flavors/apple-dark.yazi/
+!flavors/apple-dark.yazi/**
 
 plugins/*
 !plugins/folder-rules.yazi/
