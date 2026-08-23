@@ -22,23 +22,19 @@ setopt EXTENDED_HISTORY
 # ==================================================
 # PATH
 # ==================================================
-# Prefer native Homebrew prefix on Apple Silicon / Intel
-if [[ -d /opt/homebrew/bin ]]; then
-  path=(/opt/homebrew/bin /opt/homebrew/sbin $path)
-elif [[ -d /usr/local/bin ]]; then
-  path=(/usr/local/bin /usr/local/sbin $path)
+# Prefer Homebrew when it exists, regardless of its installation prefix.
+if command -v brew >/dev/null 2>&1; then
+  __ZSH_BREW_BIN="$(brew --prefix 2>/dev/null)/bin"
+  __ZSH_BREW_SBIN="$(brew --prefix 2>/dev/null)/sbin"
+  [[ -d "$__ZSH_BREW_BIN" ]] && path=("$__ZSH_BREW_BIN" $path)
+  [[ -d "$__ZSH_BREW_SBIN" ]] && path=("$__ZSH_BREW_SBIN" $path)
+  unset __ZSH_BREW_BIN __ZSH_BREW_SBIN
 fi
 
-path=(
-  "$HOME/.local/bin"
-  "$PNPM_HOME"
-  "$HOME/go/bin"
-  "$HOME/.cargo/bin"
-  "$HOME/Documents/nvim/bin"
-  "/opt/homebrew/opt/llvm/bin"
-  "$HOME/Desktop/yazi/target/release"
-  $path
-)
+path=("$HOME/.local/bin" "$PNPM_HOME" "$HOME/go/bin" "$HOME/.cargo/bin" $path)
+for dir in "$HOME/Documents/nvim/bin" "$HOME/Desktop/yazi/target/release"; do
+  [[ -d "$dir" ]] && path=("$dir" $path)
+done
 
 typeset -U path PATH
 export PATH
@@ -47,18 +43,14 @@ export PATH
 # Internal helpers
 # ==================================================
 
-# Detect a usable Homebrew prefix without spawning `brew` unless needed.
+# Detect a usable Homebrew prefix without assuming a macOS architecture.
 __detect_brew_prefix() {
   if [[ -n "${__ZSH_BREW_PREFIX:-}" ]]; then
     print -r -- "$__ZSH_BREW_PREFIX"
     return 0
   fi
 
-  if [[ -d /opt/homebrew ]]; then
-    __ZSH_BREW_PREFIX="/opt/homebrew"
-  elif [[ -d /usr/local/Homebrew || -d /usr/local/Cellar || -d /usr/local/bin ]]; then
-    __ZSH_BREW_PREFIX="/usr/local"
-  elif command -v brew >/dev/null 2>&1; then
+  if command -v brew >/dev/null 2>&1; then
     __ZSH_BREW_PREFIX="$(brew --prefix 2>/dev/null)"
   else
     __ZSH_BREW_PREFIX=""
@@ -109,11 +101,49 @@ __prepend_fpath_first() {
   fpath=("$target" $fpath)
 }
 
+# Detect a light/dark preference without assuming a particular desktop.
+__dotfiles_detect_appearance() {
+  local requested="${DOTFILES_APPEARANCE:-}"
+  if [[ "$requested" == light || "$requested" == dark ]]; then
+    print -r -- "$requested"
+    return 0
+  fi
+
+  if command -v defaults >/dev/null 2>&1; then
+    if [[ "$(defaults read -g AppleInterfaceStyle 2>/dev/null || true)" == "Dark" ]]; then
+      print -r -- dark
+    else
+      print -r -- light
+    fi
+    return 0
+  fi
+
+  if command -v gsettings >/dev/null 2>&1; then
+    local scheme
+    scheme="$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null || true)"
+    [[ "$scheme" == *dark* ]] && print -r -- dark && return 0
+    scheme="$(gsettings get org.gnome.desktop.interface gtk-theme 2>/dev/null || true)"
+    [[ "$scheme" == *[Dd]ark* ]] && print -r -- dark && return 0
+  fi
+
+  if [[ "${COLORFGBG:-}" == *\;0 ]]; then
+    print -r -- dark
+  else
+    print -r -- light
+  fi
+}
+
 # ==================================================
 # Common locations
 # ==================================================
 typeset -g BREW_PREFIX
 BREW_PREFIX="$(__detect_brew_prefix)"
+
+if [[ -n "$BREW_PREFIX" && -d "$BREW_PREFIX/opt/llvm/bin" ]]; then
+  path=("$BREW_PREFIX/opt/llvm/bin" $path)
+  typeset -U path PATH
+  export PATH
+fi
 
 typeset -g ZSH_PLUGIN_ROOT_XDG
 typeset -g ZSH_PLUGIN_ROOT_BREW
@@ -233,7 +263,7 @@ zstyle ":completion:*" rehash true
 # ═══════════════════════════════════════════════════════════════════
 if [[ -z "$TMUX" ]] && [[ -n "$PS1" ]] && command -v tmux >/dev/null 2>&1; then
   # Try to attach existing session; if none, create default layout
-  tmux attach-session 2>/dev/null || exec ~/.config/tmux/scripts/tmux-default-layout.sh main
+  tmux attach-session 2>/dev/null || exec "$XDG_CONFIG_HOME/tmux/scripts/tmux-default-layout.sh" main
 fi
 [[ -f "$ZDOTDIR/tabtab/pnpm.zsh" ]] && source "$ZDOTDIR/tabtab/pnpm.zsh"
 [[ -f "$ZDOTDIR/function.zsh" ]] && source "$ZDOTDIR/function.zsh"
@@ -244,11 +274,7 @@ __yazi_appearance_config() {
   local mode root source item
   mode="${YAZI_APPEARANCE:-}"
   if [[ "$mode" != light && "$mode" != dark ]]; then
-    if [[ "$(defaults read -g AppleInterfaceStyle 2>/dev/null || true)" == "Dark" ]]; then
-      mode=dark
-    else
-      mode=light
-    fi
+    mode="$(__dotfiles_detect_appearance)"
   fi
 
   if [[ -n "${YAZI_CONFIG_HOME:-}" ]]; then
@@ -303,10 +329,3 @@ unfunction __first_existing_file
 unfunction __first_existing_dir
 unfunction __source_first
 unfunction __prepend_fpath_first
-export PATH="$HOME/.hermes/bin:$PATH"
-
-# Created by `pipx` on 2026-06-01 07:00:01
-export PATH="$PATH:/Users/eitan/.hermes/profiles/lucky/home/.local/bin"
-
-# Created by `pipx` on 2026-07-14 02:47:58
-export PATH="$PATH:/Users/eitan/.local/bin"

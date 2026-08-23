@@ -1,6 +1,10 @@
+# User-local binaries are optional and vary by machine.
+for dir in \
+  "$HOME/.local/bin" \
+  "$HOME/.hermes/bin" \
+  "$HOME/.hermes/profiles/lucky/home/.local/bin"; do
+  [[ -d "$dir" ]] && path=("$dir" $path)
+done
 
-# Created by `pipx` on 2026-06-01 07:00:01
-export PATH="$PATH:/Users/eitan/.hermes/profiles/lucky/home/.local/bin"
-
-# Created by `pipx` on 2026-07-14 02:47:58
-export PATH="$PATH:/Users/eitan/.local/bin"
+typeset -U path PATH
+export PATH

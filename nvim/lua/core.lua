@@ -46,9 +46,10 @@ vim.opt.shortmess = "fimnxsTAIcF"
 -- Cache/Log file
 vim.opt.swapfile = false
 vim.opt.undofile = true
-vim.opt.undodir = vim.fn.expand("$HOME/.cache/nvim/undo")
-vim.opt.backupdir = vim.fn.expand("$HOME/.cache/nvim/backup")
-vim.opt.viewdir = vim.fn.expand("$HOME/.cache/nvim/view")
+local nvim_state = vim.fn.stdpath("state")
+vim.opt.undodir = nvim_state .. "/undo"
+vim.opt.backupdir = nvim_state .. "/backup"
+vim.opt.viewdir = nvim_state .. "/view"
 vim.lsp.log.set_level("off")
 
 -- Rendering

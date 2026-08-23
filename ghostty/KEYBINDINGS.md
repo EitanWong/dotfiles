@@ -1,45 +1,44 @@
 # Ghostty · Colemak 快捷键
 
-这份配置以 macOS 系统外观为源：切换浅色/深色模式后，Ghostty 会自动选择对应的 Liquid Glass 主题；按 `Cmd-R` 可立即重新加载配置与 shader。
+这份配置在 macOS、Linux 和 Windows 共用同一套快捷键语义：支持系统外观的主机自动选择浅色/深色主题；macOS 额外启用 Liquid Glass shader。按 `Cmd-R`（macOS）或 `Super-R`（Linux/Windows）可立即重新加载配置。
 
 ## 窗口与标签页
 
 | 快捷键 | 操作 |
 | --- | --- |
-| `Cmd-N` | 上一个 tab |
-| `Cmd-O` | 下一个 tab |
-| `Cmd-T` | 新建 tab |
-| `Cmd-W` | 关闭当前 surface |
-| `Cmd-Alt-W` | 关闭当前 tab |
-| `Cmd-Enter` | 全屏 |
-| `Cmd-Shift-Enter` | 放大/还原当前分屏 |
-| `Cmd-`` | 呼出/隐藏全局 Quick Terminal |
+| `Cmd/Super-N` | 上一个 tab |
+| `Cmd/Super-O` | 下一个 tab |
+| `Cmd/Super-T` | 新建 tab |
+| `Cmd/Super-W` | 关闭当前 surface |
+| `Cmd/Super-Alt-W` | 关闭当前 tab |
+| `Cmd/Super-Enter` | 全屏 |
+| `Cmd/Super-Shift-Enter` | 放大/还原当前分屏 |
+| `Cmd/Super-`` | 呼出/隐藏全局 Quick Terminal |
 
 ## 分屏
 
 | 快捷键 | 操作 |
 | --- | --- |
-| `Cmd-\\` | 右侧新建分屏 |
-| `Cmd-Shift-\\` | 下方新建分屏 |
-| `Cmd-Shift-N` | 移动到左侧分屏 |
-| `Cmd-Shift-E` | 移动到下方分屏 |
-| `Cmd-Shift-I` | 移动到上方分屏 |
-| `Cmd-Shift-O` | 移动到右侧分屏 |
-| `Cmd-Ctrl-N/E/I/O` | 向左/下/上/右调整分屏尺寸 |
-| `Cmd-Ctrl-=` | 均分所有分屏 |
+| `Cmd/Super-\\` | 右侧新建分屏 |
+| `Cmd/Super-Shift-\\` | 下方新建分屏 |
+| `Cmd/Super-Shift-N` | 移动到左侧分屏 |
+| `Cmd/Super-Shift-E` | 移动到下方分屏 |
+| `Cmd/Super-Shift-I` | 移动到上方分屏 |
+| `Cmd/Super-Ctrl-N/E/I/O` | 向左/下/上/右调整分屏尺寸 |
+| `Cmd/Super-Ctrl-=` | 均分所有分屏 |
 
 ## Prompt、搜索与字号
 
 | 快捷键 | 操作 |
 | --- | --- |
-| `Cmd-Alt-N` | 上一条 prompt |
-| `Cmd-Alt-O` | 下一条 prompt |
-| `Cmd-F` | 开始搜索 |
-| `Cmd-G` / `Cmd-Shift-G` | 下一个/上一个搜索结果 |
-| `Cmd-=` / `Cmd--` | 放大/缩小字号 |
-| `Cmd-0` | 恢复默认字号 |
-| `Cmd-Shift-P` | 打开命令面板 |
-| `Cmd-R` | 重载配置、主题和 shader |
+| `Cmd/Super-Alt-N` | 上一条 prompt |
+| `Cmd/Super-Alt-O` | 下一条 prompt |
+| `Cmd/Super-F` | 开始搜索 |
+| `Cmd/Super-G` / `Cmd/Super-Shift-G` | 下一个/上一个搜索结果 |
+| `Cmd/Super-=` / `Cmd/Super--` | 放大/缩小字号 |
+| `Cmd/Super-0` | 恢复默认字号 |
+| `Cmd/Super-Shift-P` | 打开命令面板 |
+| `Cmd/Super-R` | 重载配置和主题 |
 
 ## 配置同步
 
@@ -49,4 +48,6 @@
 - 浅色主题：`liquid-light.conf`
 - 深色主题：`liquid-dark.conf`
 
-Ghostty 使用 `theme = light:...,dark:...` 监听 macOS 外观；shader 从当前画面和 cursor 颜色取样，不写死浅色或深色专用颜色，因此主题切换后视觉效果保持一致。配置文件和 shader 已纳入 dotfiles 仓库的同步范围。
+Ghostty 使用 `theme = light:...,dark:...` 监听可用的系统外观。`config.macos`
+只在 macOS 安装时复制为忽略的 `config.local`，因此 Linux、Windows 和 WSL
+不会解析 macOS-only 设置。配置文件、主题和 shader 已纳入 dotfiles 仓库的同步范围。

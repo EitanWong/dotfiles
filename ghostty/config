@@ -1,5 +1,6 @@
-# Ghostty 1.3.1 — macOS 27 optimized configuration
-# Clean native glass, readable typography, fast rendering, Colemak navigation.
+# Ghostty — portable baseline configuration.
+# The installer adds platform-specific settings to the optional config.local.
+config-file = ?config.local
 
 # Typography
 font-family = JetBrainsMono Nerd Font Mono
@@ -9,29 +10,15 @@ font-feature = calt
 font-feature = liga
 adjust-cell-height = 4%
 
-# Apple-like adaptive palette — macOS appearance is the source of truth.
-# The paired themes use system neutrals, blue accents, and restrained separators.
+# Adaptive palette. Themes live beside this file on every supported platform.
 theme = light:liquid-light.conf,dark:liquid-dark.conf
-window-theme = system
-window-colorspace = display-p3
-# Keep authored semantic colors stable; both mode palettes are calibrated for
-# the native glass surface instead of being remapped at runtime.
+window-theme = auto
 minimum-contrast = 1.0
 
-# Liquid Glass stack: material sheen first, restrained bloom second, cursor last.
-# Each shader reads the previous pass through iChannel0 and keeps glyph contrast intact.
-custom-shader = ~/.config/ghostty/shaders/liquid-glass.glsl
-custom-shader = ~/.config/ghostty/shaders/bloom.glsl
-custom-shader = ~/.config/ghostty/shaders/liquid-glass-cursor.glsl
-custom-shader-animation = true
-
-# Native macOS glass (available on macOS 26+)
-background-opacity = 0.90
-background-opacity-cells = true
-background-blur = macos-glass-regular
-macos-titlebar-style = transparent
-macos-window-shadow = true
-macos-option-as-alt = true
+# Portable defaults. macOS glass and shaders are enabled by config.local.
+background-opacity = 1.0
+background-opacity-cells = false
+background-blur = false
 
 # Layout and focus
 window-padding-x = 16
@@ -52,7 +39,7 @@ mouse-hide-while-typing = true
 mouse-scroll-multiplier = precision:1,discrete:3
 
 # Shell and terminal behavior
-shell-integration = zsh
+shell-integration = detect
 shell-integration-features = no-cursor,sudo,title,no-ssh-env,no-ssh-terminfo,path
 window-inherit-working-directory = true
 tab-inherit-working-directory = true

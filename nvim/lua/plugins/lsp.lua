@@ -1,3 +1,5 @@
+local config_root = vim.fn.stdpath("config")
+
 local M = {
 	mason_tools = {
 		-- Lua
@@ -52,19 +54,19 @@ local M = {
 	configs = {
 		stylua = {
 			files = { "stylua.toml", ".stylua.toml" },
-			default = vim.fn.expand("$HOME/.config/rules/stylua.toml"),
+			default = config_root .. "/rules/stylua.toml",
 		},
 		luacheck = {
 			files = { ".luacheckrc" },
-			default = vim.fn.expand("$HOME/.config/rules/.luacheckrc"),
+			default = config_root .. "/rules/.luacheckrc",
 		},
 		revive = {
 			files = { "revive.toml" },
-			default = vim.fn.expand("$HOME/.config/rules/revive.toml"),
+			default = config_root .. "/rules/revive.toml",
 		},
 		rustfmt = {
 			files = { "rustfmt.toml", ".rustfmt.toml" },
-			default = vim.fn.expand("$HOME/.config/rules/rustfmt.toml"),
+			default = config_root .. "/rules/rustfmt.toml",
 		},
 		prettier = {
 			files = {
@@ -75,7 +77,7 @@ local M = {
 				".prettierrc.yml",
 				"prettier.config.js",
 			},
-			default = vim.fn.expand("$HOME/.config/rules/.prettierrc.json"),
+			default = config_root .. "/rules/.prettierrc.json",
 		},
 		stylelint = {
 			files = {
@@ -86,7 +88,7 @@ local M = {
 				".stylelintrc.yml",
 				"stylelint.config.js",
 			},
-			default = vim.fn.expand("$HOME/.config/rules/stylelint/stylelint.config.js"),
+			default = config_root .. "/rules/stylelint/stylelint.config.js",
 		},
 	},
 }
@@ -201,7 +203,7 @@ function M.fe_setup()
 	eslint_default.root_dir(0, function(dir) eslint_cwd = dir end)
 	if not eslint_cwd then
 		eslint_settings.experimental = { useFlatConfig = true }
-		eslint_settings.options = { overrideConfigFile = vim.fn.expand("$HOME/.config/rules/eslint/eslint.config.cjs") }
+		eslint_settings.options = { overrideConfigFile = config_root .. "/rules/eslint/eslint.config.cjs" }
 	end
 
 	vim.lsp.config("eslint", {

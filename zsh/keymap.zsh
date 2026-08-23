@@ -7,8 +7,8 @@ function vi-yank-wrapped {
   local ori_buffer="$CUTBUFFER"
 
   zle vi-yank
-  if [[ "$last_key" = "Y" ]] then
-    echo -n "$CUTBUFFER" | pbcopy -i
+  if [[ "$last_key" = "Y" && -n "${DOTFILES_CLIPBOARD_COPY:-}" ]] then
+    print -rn -- "$CUTBUFFER" | eval "$DOTFILES_CLIPBOARD_COPY"
     CUTBUFFER="$ori_buffer"
   fi
 }

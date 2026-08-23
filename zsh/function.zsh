@@ -14,10 +14,12 @@ if command -v kitty &>/dev/null; then
 fi
 alias du="dust -r -n 999999999"
 alias tree="noglob tree -aC"
-alias icpng="mkdir converted-images; sips -s format png * --out converted-images"
-alias icjpg="mkdir converted-images; sips -s format jpeg * --out converted-images"
+if command -v sips >/dev/null 2>&1; then
+  alias icpng="mkdir -p converted-images; sips -s format png * --out converted-images"
+  alias icjpg="mkdir -p converted-images; sips -s format jpeg * --out converted-images"
+fi
 
-alias g='XDG_CONFIG_HOME="$HOME/.config" lazygit'
+alias g='lazygit'
 alias gs="git status"
 alias ga="git add -A"
 alias gc="git commit -v"
@@ -31,8 +33,11 @@ alias gb="git branch"
 alias gr="git rebase"
 alias gt='cd "$(git rev-parse --show-toplevel)"'
 
-alias rl="echo '' > ~/.local/state/yazi/yazi.log; tail -F ~/.local/state/yazi/yazi.log"
-alias rr="~/Desktop/yazi/target/debug/yazi --clear-cache"
+alias rl="echo '' > ${XDG_STATE_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/yazi}/yazi.log; tail -F ${XDG_STATE_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/yazi}/yazi.log"
+typeset -g YAZI_SOURCE_DIR="${YAZI_SOURCE_DIR:-$HOME/Desktop/yazi}"
+if [[ -x "$YAZI_SOURCE_DIR/target/debug/yazi" ]]; then
+  alias rr="$YAZI_SOURCE_DIR/target/debug/yazi --clear-cache"
+fi
 
 function y() {
 	local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
@@ -43,10 +48,14 @@ function y() {
 }
 
 function r() {
-	local old="$PWD"
-	cd ~/Desktop/yazi && cargo build -p yazi-fm
+  if [[ ! -d "$YAZI_SOURCE_DIR" || ! -x "$(command -v cargo 2>/dev/null)" ]]; then
+    print -u2 "Local Yazi source tree is not installed"
+    return 1
+  fi
+  local old="$PWD"
+	cd "$YAZI_SOURCE_DIR" && cargo build -p yazi-fm
 	cd "$old"
-	RUST_BACKTRACE=1 YAZI_LOG=debug ~/Desktop/yazi/target/debug/yazi "$@"
+	RUST_BACKTRACE=1 YAZI_LOG=debug "$YAZI_SOURCE_DIR/target/debug/yazi" "$@"
 }
 
 function gpr() {
@@ -87,9 +96,11 @@ alias rg="noglob rg"
 alias fd="noglob fd"
 alias brew="noglob brew"
 
+# Sleep toggle: keep macOS awake, display can sleep.
+# These functions are omitted on hosts without pmset.
 # ═══════════════════════════════════════════════════
-# Sleep toggle: keep system awake, display can sleep
-# ═══════════════════════════════════════════════════
+
+if command -v pmset >/dev/null 2>&1; then
 
 _sleep_savefile="/tmp/.pmset-saved.txt"
 
@@ -135,3 +146,4 @@ sleep-restore() {
 sleep-status() {
   _sleep_status
 }
+fi

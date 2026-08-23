@@ -22,14 +22,15 @@ edit = [
 	{ run = '${EDITOR:=vi} "$@"', desc = "$EDITOR", block = true },
 	{ run = 'code "$@"', orphan = true },
 ]
+open = [
+	{ run = 'if command -v open >/dev/null 2>&1; then open "$@"; elif command -v xdg-open >/dev/null 2>&1; then xdg-open "$@"; elif command -v explorer.exe >/dev/null 2>&1; then explorer.exe "$@"; fi', orphan = true },
+]
 play = [
-	{ run = 'mpv --force-window "$@"' },
-	{ run = 'iina --no-stdin "$@"' },
-	{ run = '''mediainfo "$1"; echo "Press enter to exit"; read''', block = true, desc = "Show media info" }
+	{ run = 'if command -v mpv >/dev/null 2>&1; then mpv --force-window "$@"; elif command -v ffplay >/dev/null 2>&1; then ffplay "$@"; elif command -v open >/dev/null 2>&1; then open "$@"; elif command -v xdg-open >/dev/null 2>&1; then xdg-open "$@"; elif command -v explorer.exe >/dev/null 2>&1; then explorer.exe "$@"; fi', orphan = true },
+	{ run = '''mediainfo "$1"; echo "Press enter to exit"; read''', block = true, desc = "Show media info" },
 ]
 extract = [
 	{ run = 'ya pub extract --list "$@"', desc = "Extract here" },
-	{ run = 'open -a MacZip "$1"', orphan = true, desc = "MacZip" }
 ]
 subtitle = [
 	{ run = ''' echo sub-add "'$0'" | socat - /tmp/mpv.sock ''', desc = "Add sub to MPV" },
