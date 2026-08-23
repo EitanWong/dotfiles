@@ -34,13 +34,15 @@ for component in ghostty git gh lazygit nvim tmux yazi zsh; do
   link_component "$component"
 done
 
-if [ "$repo_root/starship.toml" != "$config_home/starship.toml" ]; then
+if [ ! -L "$config_home/starship.toml" ] || [ "$(readlink "$config_home/starship.toml")" != "$repo_root/starship.toml" ]; then
   backup_path "$config_home/starship.toml"
   ln -s "$repo_root/starship.toml" "$config_home/starship.toml"
 fi
 
-backup_path "$HOME/.zshenv"
-ln -s "$repo_root/zsh/.zshenv" "$HOME/.zshenv"
+if [ ! -L "$HOME/.zshenv" ] || [ "$(readlink "$HOME/.zshenv")" != "$repo_root/zsh/.zshenv" ]; then
+  backup_path "$HOME/.zshenv"
+  ln -s "$repo_root/zsh/.zshenv" "$HOME/.zshenv"
+fi
 
 git config --global core.excludesFile "$config_home/git/ignore"
 
