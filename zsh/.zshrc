@@ -291,8 +291,6 @@ __yazi_appearance_config() {
   done
 
   {
-    print -r -- '"$schema" = "https://yazi-rs.github.io/schemas/theme.json"'
-    print -r -- ''
     print -r -- '[flavor]'
     print -r -- "dark = \"apple-$mode\""
     print -r -- "light = \"apple-$mode\""
