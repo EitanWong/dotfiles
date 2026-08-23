@@ -11,7 +11,7 @@ hash = "47865a70cade14a0b9b6bc6a54f16bdb"
 [[plugin.deps]]
 use = "yazi-rs/plugins:git"
 rev = "cbc4450"
-hash = "a57f09c9e61ffc850d8ea8c6fc1efb2c"
+hash = "bad7010cfe195cdf74d5cce1919390dd"
 
 [[plugin.deps]]
 use = "yazi-rs/plugins:mount"
@@ -52,3 +52,6 @@ hash = "2650b3b34087f3bfaa95846149a17f2e"
 use = "yazi-rs/plugins:zoom"
 rev = "b886025"
 hash = "23d704e18d864036fc65c188bc6b2e47"
+
+[flavor]
+deps = []
