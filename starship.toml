@@ -3,8 +3,31 @@ add_newline = false
 command_timeout = 800
 scan_timeout = 20
 
-format = "$directory$git_branch$git_status$character"
-right_format = "$cmd_duration$jobs$status"
+format = "$os$username$hostname$directory$git_branch$git_commit$git_state$git_status$python$conda$nodejs$rust$golang$docker_context$line_break$character"
+right_format = "$cmd_duration$jobs$status$time [help](bold blue)"
+
+[os]
+disabled = false
+format = "[$symbol]($style) "
+style = "bold blue"
+
+[os.symbols]
+Macos = "󰀵"
+
+[time]
+disabled = false
+format = "[$time]($style) "
+style = "bright-black"
+time_format = "%H:%M"
+
+[username]
+format = "[$user]($style) "
+style_user = "bold yellow"
+style_root = "bold red"
+
+[hostname]
+format = "[@$hostname]($style) "
+style = "green"
 
 [directory]
 format = "[$path]($style)[$read_only]($read_only_style) "
@@ -18,15 +41,23 @@ truncation_symbol = "../"
 [git_branch]
 format = "[$symbol$branch(:$remote_branch)]($style) "
 symbol = "git:"
-style = "bright-black"
+style = "bold magenta"
 truncation_length = 24
+
+[git_commit]
+format = "[@$hash]($style) "
+style = "magenta"
+
+[git_state]
+format = '[\($state( $progress_current/$progress_total)\)]($style) '
+style = "bold yellow"
 
 [git_status]
 format = "([$all_status$ahead_behind]($style) )"
 style = "yellow"
-ahead = "+${count}"
-behind = "-${count}"
-diverged = "+${ahead_count}/-${behind_count}"
+ahead = "↑${count}"
+behind = "↓${count}"
+diverged = "↑${ahead_count}/↓${behind_count}"
 conflicted = "!${count}"
 deleted = "x${count}"
 modified = "~${count}"
@@ -34,6 +65,37 @@ renamed = ">${count}"
 staged = "+${count}"
 stashed = "*${count}"
 untracked = "?${count}"
+
+[python]
+format = '[${symbol}(${version} )(\($virtualenv\) )]($style)'
+symbol = "py "
+style = "bold yellow"
+
+[conda]
+format = "[${symbol}$environment]($style) "
+symbol = "conda:"
+style = "bold green"
+ignore_base = false
+
+[nodejs]
+format = "[$symbol($version )]($style)"
+symbol = "node "
+style = "green"
+
+[rust]
+format = "[$symbol($version )]($style)"
+symbol = "rust "
+style = "red"
+
+[golang]
+format = "[$symbol($version )]($style)"
+symbol = "go "
+style = "cyan"
+
+[docker_context]
+format = "[$symbol$context]($style) "
+symbol = "docker:"
+style = "blue"
 
 [character]
 success_symbol = "[›](bold blue) "

@@ -29,12 +29,67 @@ link_component() {
   ln -s "$source" "$target"
 }
 
+install_markdown_tools() {
+  os=$(uname -s 2>/dev/null || true)
+  if command -v brew >/dev/null 2>&1; then
+    brew install glow mdcat
+  elif [ "$os" = Darwin ] && command -v port >/dev/null 2>&1; then
+    sudo port install glow mdcat
+  elif command -v pacman >/dev/null 2>&1; then
+    sudo pacman -S --needed glow mdcat
+  elif command -v xbps-install >/dev/null 2>&1; then
+    sudo xbps-install -y glow mdcat
+  elif command -v zypper >/dev/null 2>&1; then
+    sudo zypper --non-interactive install glow mdcat
+  elif command -v apk >/dev/null 2>&1; then
+    sudo apk add glow mdcat
+  elif command -v pkg >/dev/null 2>&1 && [ "$os" = FreeBSD ]; then
+    sudo pkg install -y glow mdcat
+  elif command -v apt-get >/dev/null 2>&1; then
+    sudo apt-get update
+    sudo apt-get install -y ca-certificates curl gnupg
+    sudo install -d -m 0755 /etc/apt/keyrings
+    curl -fsSL https://repo.charm.sh/apt/gpg.key | sudo gpg --dearmor --yes -o /etc/apt/keyrings/charm.gpg
+    printf '%s\n' 'deb [signed-by=/etc/apt/keyrings/charm.gpg] https://repo.charm.sh/apt/ * *' | sudo tee /etc/apt/sources.list.d/charm.list >/dev/null
+    sudo apt-get install -y glow mdcat
+  elif command -v dnf >/dev/null 2>&1; then
+    sudo tee /etc/yum.repos.d/charm.repo >/dev/null <<'REPO'
+[charm]
+name=Charm
+baseurl=https://repo.charm.sh/yum/
+enabled=1
+gpgcheck=1
+gpgkey=https://repo.charm.sh/yum/gpg.key
+REPO
+    sudo dnf install -y glow mdcat
+  elif command -v nix >/dev/null 2>&1; then
+    nix profile install nixpkgs#glow nixpkgs#mdcat
+  else
+    printf 'Cannot install Glow and mdcat automatically: install Homebrew, MacPorts, apt, dnf, pacman, zypper, apk, xbps, FreeBSD pkg, or Nix first.\n' >&2
+    return 1
+  fi
+
+  command -v glow >/dev/null 2>&1 || { printf 'glow installation did not put glow on PATH\n' >&2; return 1; }
+  command -v mdcat >/dev/null 2>&1 || { printf 'mdcat installation did not put mdcat on PATH\n' >&2; return 1; }
+  glow --version >/dev/null
+  mdcat --version >/dev/null
+}
+
 mkdir -p "$config_home"
+if command -v brew >/dev/null 2>&1; then
+  brew install atuin zsh-autocomplete
+fi
+ysu="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/zsh-you-should-use"
+if [ ! -e "$ysu" ] && command -v git >/dev/null 2>&1; then
+  git clone https://github.com/MichaelAquilina/zsh-you-should-use.git "$ysu"
+  git -C "$ysu" checkout --detach 5f3d129864ee4505043d88c3486224f1d75b692e
+fi
+
 for component in ghostty git gh lazygit nvim tmux yazi zsh; do
   link_component "$component"
 done
 
-if [ ! -L "$config_home/starship.toml" ] || [ "$(readlink "$config_home/starship.toml")" != "$repo_root/starship.toml" ]; then
+if [ "$config_home/starship.toml" != "$repo_root/starship.toml" ] && { [ ! -L "$config_home/starship.toml" ] || [ "$(readlink "$config_home/starship.toml")" != "$repo_root/starship.toml" ]; }; then
   backup_path "$config_home/starship.toml"
   ln -s "$repo_root/starship.toml" "$config_home/starship.toml"
 fi
@@ -46,10 +101,18 @@ fi
 
 git config --global core.excludesFile "$config_home/git/ignore"
 
-if [ "$(uname -s 2>/dev/null || true)" = "Darwin" ]; then
-  cp "$repo_root/ghostty/config.macos" "$repo_root/ghostty/config.local"
-else
-  rm -f "$repo_root/ghostty/config.local"
+install_markdown_tools
+
+if command -v ya >/dev/null 2>&1; then
+  if ! ya pkg install; then
+    printf 'warning: Yazi package download failed; local Markdown preview remains available.\n' >&2
+  fi
+  ya --version >/dev/null
+fi
+
+if command -v nvim >/dev/null 2>&1; then
+  nvim --headless '+Lazy! install' '+qa'
+  nvim --headless '+setfiletype markdown' '+lua assert(vim.fn.exists(":MdRender") == 2, "md-render.nvim did not register :MdRender")' '+qa'
 fi
 
 find "$repo_root/tmux/scripts" -type f -name '*.sh' -exec chmod +x {} +

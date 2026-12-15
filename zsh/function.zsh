@@ -6,32 +6,60 @@ alias -- -="cd -"
 
 alias p="pwd"
 alias v="nvim"
-alias l="eza -al --icons --group-directories-first"
-alias ll="eza -a --icons --group-directories-first"
+alias c="clear"
+alias h="history 1"
+if command -v eza >/dev/null 2>&1; then
+  alias l="eza -al --icons --group-directories-first"
+  alias ll="eza -a --icons --group-directories-first"
+else
+  alias l="ls -al"
+  alias ll="ls -a"
+fi
 # 有 kitty 终端时启用 kitty ssh（看图传输等功能）
 if command -v kitty &>/dev/null; then
     alias ssh="kitty +kitten ssh"
 fi
-alias du="dust -r -n 999999999"
+command -v dust >/dev/null 2>&1 && alias du="dust -r"
 alias tree="noglob tree -aC"
 if command -v sips >/dev/null 2>&1; then
   alias icpng="mkdir -p converted-images; sips -s format png * --out converted-images"
   alias icjpg="mkdir -p converted-images; sips -s format jpeg * --out converted-images"
 fi
 
-alias g='lazygit'
+command -v lazygit >/dev/null 2>&1 && alias g='lazygit'
 alias gs="git status"
 alias ga="git add -A"
 alias gc="git commit -v"
 alias gc!="git commit -v --amend --no-edit"
 alias gl="git pull"
 alias gp="git push"
-alias gp!="git push --force"
+alias gp!="git push --force-with-lease"
 alias gcl="git clone --depth 1 --single-branch"
 alias gf="git fetch --all"
 alias gb="git branch"
 alias gr="git rebase"
 alias gt='cd "$(git rev-parse --show-toplevel)"'
+
+mkcd() { emulate -L zsh; [[ -n $1 ]] || { print -u2 'Usage: mkcd DIRECTORY'; return 2; }; mkdir -p -- "$1" && builtin cd -- "$1"; }
+take() { mkcd "$@"; }
+reload() { exec zsh; }
+path() { print -rl -- ${(s.:.)PATH}; }
+whereami() { print -r -- "$(pwd)"; [[ -n ${TMUX:-} ]] && print -r -- "tmux  $(tmux display-message -p '#S:#W')"; }
+extract() {
+  emulate -L zsh
+  [[ -f $1 ]] || { print -u2 'Usage: extract ARCHIVE'; return 2; }
+  case $1 in
+    *.tar.gz|*.tgz) command tar -xzf "$1" ;;
+    *.tar.bz2|*.tbz2) command tar -xjf "$1" ;;
+    *.tar.xz|*.txz) command tar -xJf "$1" ;;
+    *.tar) command tar -xf "$1" ;;
+    *.zip) command unzip "$1" ;;
+    *.gz) command gunzip "$1" ;;
+    *.bz2) command bunzip2 "$1" ;;
+    *.xz) command unxz "$1" ;;
+    *) print -u2 -- "Unsupported archive: $1"; return 1 ;;
+  esac
+}
 
 alias rl="echo '' > ${XDG_STATE_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/yazi}/yazi.log; tail -F ${XDG_STATE_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/yazi}/yazi.log"
 typeset -g YAZI_SOURCE_DIR="${YAZI_SOURCE_DIR:-$HOME/Desktop/yazi}"
@@ -40,11 +68,16 @@ if [[ -x "$YAZI_SOURCE_DIR/target/debug/yazi" ]]; then
 fi
 
 function y() {
-	local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
-	yazi "$@" --cwd-file="$tmp"
-	IFS= read -r -d '' cwd < "$tmp"
-	[ -n "$cwd" ] && [ "$cwd" != "$PWD" ] && builtin cd -- "$cwd"
-	rm -f -- "$tmp"
+  local tmp cwd result
+  tmp="$(mktemp -t yazi-cwd.XXXXXX)" || return
+  command yazi "$@" --cwd-file="$tmp"
+  result=$?
+  cwd="$(cat -- "$tmp")"
+  rm -f -- "$tmp"
+  if (( result == 0 )) && [[ -n "$cwd" && "$cwd" != "$PWD" ]]; then
+    builtin cd -- "$cwd"
+  fi
+  return "$result"
 }
 
 function r() {
@@ -147,3 +180,32 @@ sleep-status() {
   _sleep_status
 }
 fi
+
+# Read-only dotfiles health check.
+function dots() {
+  emulate -L zsh
+  local action=$1
+  [[ -n $action ]] || action=help
+  case $action in
+    doctor)
+      local root=$HOME/.config
+      local failed=0
+      print 'Dotfiles health'
+      if zsh -n $root/zsh/.zshrc; then print '  [OK]   zsh syntax'; else print '  [FAIL] zsh syntax'; failed=1; fi
+      if tmux list-sessions >/dev/null 2>&1; then
+        if tmux list-keys -T prefix C-s | grep -q display-popup; then
+          print '  [OK]   tmux Ctrl-S session picker'
+        else
+          print '  [FAIL] tmux Ctrl-S session picker'; failed=1
+        fi
+      else
+        print '  [SKIP] No running tmux server'
+      fi
+      if [[ -f $root/ghostty/themes/liquid-light.conf ]]; then print '  [OK]   Ghostty light theme'; else print '  [FAIL] Ghostty light theme'; failed=1; fi
+      return $failed
+      ;;
+    *)
+      print -rl -- 'Usage: dots doctor' 'Run read-only checks for shell, tmux, and Ghostty configuration.'
+      ;;
+  esac
+}

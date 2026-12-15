@@ -6,8 +6,8 @@
 ═══ PANE NAVIGATION ═══════════════════════════════════════════
 
   n / e / i / o        Navigate panes  ←↓↑→
-  C-n / C-e / C-i / C-o  Resize pane by 5
-  N / E / I / O        Swap pane with neighbor
+  C-n / C-e / S-Up / C-o  Resize pane by 5
+  N / E / M-Up / O     Swap pane with neighbor
   z                    Zoom/unzoom current pane
   Q                    Display pane numbers
   x                    Kill current pane
@@ -39,7 +39,7 @@
 ═══ SESSIONS ═══════════════════════════════════════════════════
 
   s                    Visual session tree (zoomed, with pane preview)
-  C-s                  Session tree in floating popup (doesn't disrupt workspace)
+  C-s                  Save session (when tmux-resurrect is installed)
   a                    New session
   R                    Rename session
   q                    Kill current session (with confirmation)
@@ -50,7 +50,7 @@
   n / e / i / o        Move cursor  ←↓↑→
   N / E / I / O        Line edge / move 5 rows
   h / H                Next / previous search match
-  j                    Jump to next word
+  j                    Jump to next word end
   v                    Begin selection
   y                    Copy selection (exits copy mode)
   /                    Search forward
@@ -82,14 +82,13 @@
   extrakto (g)         Fuzzy-find any visible text and copy (Enter) or insert (Tab)
   tmux-floax (P)       Floating scratchpad terminal (toggle with P)
   tmux-yank            Select + y in copy mode → system clipboard
-  tmux-open            Open file paths under cursor
   tmux-resurrect       Save: prefix+S / Restore: prefix+C-b
-  tmux-continuum       Auto-saves sessions every 15 min, restores on start
+  tmux-continuum       Auto-saves every 15 min; manual restore with C-b
   tmux-logging         prefix+W=toggle pipe-pane / M-p=save visible / M-P=save history
   tmux-sensible        Sensible tmux defaults (active)
   tmux-better-mouse    Enhanced mouse support (resize panes, select paths)
   tmux-autoreload      Auto-reloads tmux.conf on file save (via fswatch)
-  tmux-which-key       prefix+Space — interactive keybinding menu
+  Native list-keys     prefix+Space — actual keybinding list
 
 ═══ WINDOW/ALT BINDINGS ═══════════════════════════════════════
 
@@ -98,3 +97,9 @@
 
 ─────────────────────────────────────────────────────────────────
   Press q, Escape, or C-c  to close this help window.
+
+2026-09 update
+  Prefix + I     Install TPM plugins (up-swap moved to Alt+Up)
+  Prefix + Tab   Last window (resize-up uses Shift+Up)
+  Prefix + Space Native list of actual prefix bindings
+  Theme follows terminal light/dark events; TMUX_APPEARANCE overrides it.

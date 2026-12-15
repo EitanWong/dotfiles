@@ -69,7 +69,7 @@ local function resize(direction)
 
 		local comp_pos = vim.fn.win_screenpos(comp)
 		if target == "k" or target == "j" then
-			return comp_pos[0] == cur_pos[0]
+			return comp_pos[2] == cur_pos[2]
 		else
 			return comp_pos[1] == cur_pos[1]
 		end
@@ -219,3 +219,8 @@ map_set("mi", "WindowMoveTop", 2)
 map_set("me", "WindowMoveBottom", 2)
 map_set("mn", "WindowMoveLeft", 2)
 map_set("mo", "WindowMoveRight", 2)
+
+for key, direction in pairs({ n = "h", e = "j", i = "k", o = "l" }) do
+  vim.keymap.set("n", "<leader>w" .. key, function() jump(direction) end,
+    { desc = "Window " .. mappings[direction] })
+end

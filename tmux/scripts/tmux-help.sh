@@ -11,12 +11,6 @@ if [ ! -f "$HELP_FILE" ]; then
   exit 1
 fi
 
-# Try display-popup first (tmux 3.2+)
-# Use pager inside popup for scrollable content
-if tmux display-popup -h 2>&1 | grep -q "usage" 2>/dev/null; then
-  tmux display-popup -w 80% -h 70% -E "less -R -X -F '$HELP_FILE'"
-else
-  # Fallback: show a shortened version in the status area
-  tmux display-message -d 8000 "
-  TMUX HELP: n← e↓ i↑ o→ | h=new-win | -=split | s=sessions | z=zoom | y=sync | f=fzf"
-fi
+# The configuration requires tmux 3.6+, which supports display-popup.
+printf -v quoted_help '%q' "$HELP_FILE"
+exec tmux display-popup -w 80% -h 70% -E "less -R -X -F $quoted_help"

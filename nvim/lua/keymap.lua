@@ -35,6 +35,10 @@ vim.keymap.set("n", "<C-e>", 'line(".")<line("$") ? ":m .+1<CR>" : ""', { expr =
 vim.keymap.set("v", "<C-n>", 'line(".")>1 ? ":m \'<-2<CR>gv" : ""', { expr = true, silent = true })
 vim.keymap.set("v", "<C-e>", 'line(".")<line("$") ? ":m \'>+1<CR>gv" : ""', { expr = true, silent = true })
 vim.keymap.set("c", "<C-n>", "<Up>")
+for key, arrow in pairs({ n = "Left", e = "Down", i = "Up", o = "Right" }) do
+  vim.keymap.set({ "i", "c", "n", "x", "t" }, "<M-" .. key .. ">", "<" .. arrow .. ">", { silent = true })
+  vim.keymap.set("n", "<C-w>" .. key, "<C-w><" .. arrow .. ">", { desc = "Focus " .. arrow })
+end
 vim.keymap.set("c", "<C-e>", "<Down>")
 
 -- ═══════════════════════════════════════════════════════════════════
@@ -52,7 +56,7 @@ vim.keymap.set("", "J", "E", { noremap = true })
 vim.keymap.set("n", "k", function()
   return #vim.fn.getline(".") == 0 and '"_cc' or "i"
 end, { expr = true })
-vim.keymap.set("v", "k", "i", { noremap = true })
+vim.keymap.set({ "x", "o" }, "k", "i", { noremap = true, desc = "Inner text object" })
 vim.keymap.set("v", "K", "I", { noremap = true })
 
 -- 原 o (open line below / line) → l
@@ -102,8 +106,6 @@ vim.keymap.set("v", "=", function() require("utils").search(true) end)
 vim.keymap.set("x", "p", '"_dP')
 vim.keymap.set("x", "P", '"_dp')
 vim.keymap.set({ "n", "v" }, "x", '"_x')
-vim.keymap.set("n", "dw", 'vb"_d')
-vim.keymap.set("n", "cw", 'vb"_c')
 
 -- Tab 管理
 vim.keymap.set({ "n", "v" }, "tt", ":tabe<CR>", { silent = true })
@@ -121,8 +123,7 @@ vim.keymap.set("v", "<C-S-M-s>", "<Esc>:up<CR>", { silent = true })
 vim.keymap.set("", "<C-a>", "ggVG$")
 vim.keymap.set({ "i", "v" }, "<C-a>", "<Esc>ggVG$")
 
-vim.keymap.set("", "<C-r>", ":filetype detect<CR>", { silent = true })
-vim.keymap.set("i", "<C-r>", "<Esc>:filetype detect<CR>a", { silent = true })
+vim.keymap.set("n", "<leader>td", ":filetype detect<CR>", { silent = true, desc = "Detect filetype" })
 
 vim.keymap.set("", "<C-->", "<C-a>")
 vim.keymap.set({ "i", "v" }, "<C-->", "<Esc><C-a>a")
@@ -130,3 +131,8 @@ vim.keymap.set("", "<C-=>", "<C-x>")
 vim.keymap.set({ "i", "v" }, "<C-=>", "<Esc><C-x>a")
 
 vim.keymap.set("n", "<leader>`", function() require("lazy").profile() end)
+
+vim.keymap.set("n", "<leader>tl", function()
+  local current = vim.diagnostic.config().virtual_lines
+  vim.diagnostic.config { virtual_lines = not current and { current_line = true } or false }
+end, { desc = "Toggle expanded line diagnostics" })

@@ -1,6 +1,8 @@
 -- Editing
 vim.opt.number = true
 vim.opt.cursorline = true
+vim.opt.relativenumber = true
+vim.opt.winborder = "rounded"
 
 vim.opt.clipboard = "unnamed,unnamedplus"
 
@@ -27,7 +29,7 @@ vim.opt.smartindent = true
 -- Folding
 vim.opt.foldlevel = 99
 vim.opt.foldmethod = "expr"
-vim.opt.foldexpr = "nvim_treesitter#foldexpr()"
+vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 
 -- UI
 vim.opt.winblend = 0
@@ -50,7 +52,10 @@ local nvim_state = vim.fn.stdpath("state")
 vim.opt.undodir = nvim_state .. "/undo"
 vim.opt.backupdir = nvim_state .. "/backup"
 vim.opt.viewdir = nvim_state .. "/view"
-vim.lsp.log.set_level("off")
+for _, dir in ipairs({ vim.o.undodir, vim.o.backupdir, vim.o.viewdir }) do
+	vim.fn.mkdir(dir, "p")
+end
+vim.lsp.log.set_level("warn")
 
 -- Rendering
 vim.opt.termguicolors = true
@@ -87,9 +92,11 @@ vim.diagnostic.config {
 			[vim.diagnostic.severity.HINT] = "󰌵",
 		},
 	},
-	virtual_text = false,
-	float = { header = "", prefix = "", focusable = false },
-	update_in_insert = true,
+	virtual_text = { spacing = 2, prefix = "●", source = "if_many", severity = { min = vim.diagnostic.severity.WARN } },
+	underline = true,
+	virtual_lines = false,
+	float = { border = "rounded", source = "always", header = " Problems ", max_width = 86 },
+	update_in_insert = false,
 	severity_sort = true,
 }
 
@@ -104,7 +111,7 @@ vim.api.nvim_create_autocmd("BufRead", {
 				local ft = vim.bo[opts.buf].filetype
 				local last_known_line = vim.api.nvim_buf_get_mark(opts.buf, '"')[1]
 				if
-					not (ft:match("commit") and ft:match("rebase"))
+					not (ft:match("commit") or ft:match("rebase"))
 					and last_known_line > 1
 					and last_known_line <= vim.api.nvim_buf_line_count(opts.buf)
 				then

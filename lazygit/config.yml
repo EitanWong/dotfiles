@@ -60,21 +60,24 @@ keybinding:
     new: l
     edit: k
     openFile: <enter>
-    nextTab: <tab>
-    prevTab: <backtab>
+    nextTab: "]"
+    prevTab: "["
     undo: u
     redo: U
   status:
     checkForUpdate: <disabled>
   files:
-    ignoreFile: .
+    ignoreFile: <c-g>
   branches:
-    viewGitFlowOptions: I
-    setUpstream: s
+    createPullRequest: <c-o>
+    viewPullRequestOptions: <c-p>
+    viewGitFlowOptions: <c-g>
+    setUpstream: <c-s>
   commits:
+    openInBrowser: <c-o>
     moveUpCommit: <c-u>
     moveDownCommit: <c-e>
-    startInteractiveRebase: I
+    startInteractiveRebase: <c-b>
   main:
     editSelectHunk: <disabled>
   submodules:

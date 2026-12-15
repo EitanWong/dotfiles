@@ -1,3 +1,18 @@
+# Attach before loading interactive plugins twice.
+[[ -r "$ZDOTDIR/workspace.zsh" ]] && source "$ZDOTDIR/workspace.zsh"
+# Startup must also work on a clean host, without plugin state directories.
+mkdir -p "$ZSHAREDIR" "$XDG_STATE_HOME/zsh" "$XDG_STATE_HOME/less" "$XDG_CACHE_HOME/zsh"
+if [[ ! -e "$HISTFILE" && -f "$ZDOTDIR/.history" ]]; then
+  cp -p -- "$ZDOTDIR/.history" "$HISTFILE"
+fi
+autoload -Uz add-zsh-hook
+export STARSHIP_CONFIG="${STARSHIP_CONFIG:-$XDG_CONFIG_HOME/starship.toml}"
+# Starship owns environment labels; activation must not add another prefix.
+if command -v starship >/dev/null 2>&1; then
+  export VIRTUAL_ENV_DISABLE_PROMPT=1
+  export CONDA_CHANGEPS1=false
+fi
+
 # ==================================================
 # Options
 # ==================================================
@@ -101,38 +116,6 @@ __prepend_fpath_first() {
   fpath=("$target" $fpath)
 }
 
-# Detect a light/dark preference without assuming a particular desktop.
-__dotfiles_detect_appearance() {
-  local requested="${DOTFILES_APPEARANCE:-}"
-  if [[ "$requested" == light || "$requested" == dark ]]; then
-    print -r -- "$requested"
-    return 0
-  fi
-
-  if command -v defaults >/dev/null 2>&1; then
-    if [[ "$(defaults read -g AppleInterfaceStyle 2>/dev/null || true)" == "Dark" ]]; then
-      print -r -- dark
-    else
-      print -r -- light
-    fi
-    return 0
-  fi
-
-  if command -v gsettings >/dev/null 2>&1; then
-    local scheme
-    scheme="$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null || true)"
-    [[ "$scheme" == *dark* ]] && print -r -- dark && return 0
-    scheme="$(gsettings get org.gnome.desktop.interface gtk-theme 2>/dev/null || true)"
-    [[ "$scheme" == *[Dd]ark* ]] && print -r -- dark && return 0
-  fi
-
-  if [[ "${COLORFGBG:-}" == *\;0 ]]; then
-    print -r -- dark
-  else
-    print -r -- light
-  fi
-}
-
 # ==================================================
 # Common locations
 # ==================================================
@@ -159,20 +142,33 @@ autoload -Uz edit-command-line
 zmodload zsh/complist
 
 # compinit 缓存：只在 completions 变化时重编译，提速 ~200ms
-typeset -g ZSH_COMPDUMP="$ZSHAREDIR/.zcompdump"
+typeset -g ZSH_COMPDUMP="$XDG_CACHE_HOME/zsh/.zcompdump"
 
 # zsh-completions (directory -> fpath) — 必须在 compinit 之前，否则缓存不完整
 __prepend_fpath_first "zsh-completions" \
   "$ZSH_PLUGIN_ROOT_BREW/zsh-completions/src" \
   "$ZSH_PLUGIN_ROOT_XDG/zsh-completions/src"
 
-compinit -d "$ZSH_COMPDUMP"
+typeset -g _dots_live=0
+if [[ ${DOTFILES_COMPLETION:-live} == live && -o zle && -t 0 && $TERM != dumb && -r "$ZSH_PLUGIN_ROOT_BREW/zsh-autocomplete/zsh-autocomplete.plugin.zsh" ]]; then
+  bindkey -v
+  zstyle ':autocomplete:*' delay 0.12
+  zstyle ':autocomplete:*' list-lines 8
+  zstyle ':autocomplete:*' min-input 1
+  zstyle ':autocomplete:*' recent-dirs yes
+  zstyle ':autocomplete:*' widget-style menu-select
+  zstyle ':autocomplete:*' fzf-completion yes
+  source "$ZSH_PLUGIN_ROOT_BREW/zsh-autocomplete/zsh-autocomplete.plugin.zsh" && _dots_live=1
+fi
+(( _dots_live )) || compinit -d "$ZSH_COMPDUMP"
 zle -N edit-command-line
 
 # fzf:
 # Official modern integration is `source <(fzf --zsh)` when fzf exists.
 # Fallback to static scripts if command is unavailable but files exist.
-if command -v fzf >/dev/null 2>&1; then
+if (( _dots_live )); then
+  : # autocomplete owns Tab and menu navigation
+elif command -v fzf >/dev/null 2>&1; then
   source <(fzf --zsh)
 else
   [[ $- == *i* ]] && __source_first "fzf completion" \
@@ -186,7 +182,19 @@ else
     "$ZSH_PLUGIN_ROOT_XDG/fzf/key-bindings.zsh"
 fi
 
+# fzf-tab must follow compinit/fzf, before plugins that wrap ZLE widgets.
+if (( ! _dots_live )) && command -v fzf >/dev/null 2>&1; then
+  __source_first "fzf-tab" \
+    "$ZSH_PLUGIN_ROOT_BREW/fzf-tab/fzf-tab.zsh" \
+    "$ZSH_PLUGIN_ROOT_XDG/fzf-tab/fzf-tab.plugin.zsh"
+fi
+
 # autosuggestions
+typeset -ga ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+(( _dots_live )) && ZSH_AUTOSUGGEST_STRATEGY=(history)
+typeset -g ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=120
+typeset -g ZSH_AUTOSUGGEST_USE_ASYNC=1
+typeset -g ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=8'
 __source_first "zsh-autosuggestions" \
   "$ZSH_PLUGIN_ROOT_BREW/zsh-autosuggestions/zsh-autosuggestions.zsh" \
   "$ZSH_PLUGIN_ROOT_XDG/zsh-autosuggestions/zsh-autosuggestions.zsh"
@@ -195,11 +203,6 @@ __source_first "zsh-autosuggestions" \
 __source_first "zsh-history-substring-search" \
   "$ZSH_PLUGIN_ROOT_BREW/zsh-history-substring-search/zsh-history-substring-search.zsh" \
   "$ZSH_PLUGIN_ROOT_XDG/zsh-history-substring-search/zsh-history-substring-search.zsh"
-
-# syntax highlighting should be loaded near the end
-__source_first "zsh-syntax-highlighting" \
-  "$ZSH_PLUGIN_ROOT_BREW/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" \
-  "$ZSH_PLUGIN_ROOT_XDG/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 
 # Optional workaround suggested by Homebrew caveat
 if [[ -n "$BREW_PREFIX" ]] && [[ -d "$BREW_PREFIX/share/zsh-syntax-highlighting/highlighters" ]]; then
@@ -228,12 +231,35 @@ ZSH_HIGHLIGHT_STYLES[dollar-quoted-argument]='fg=2'
 ZSH_HIGHLIGHT_STYLES[reserved-word]='fg=5,bold'
 ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=1,bold,underline'
 ZSH_HIGHLIGHT_STYLES[comment]='fg=8,italic'
-ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=8'
+ZSH_HIGHLIGHT_HIGHLIGHTERS=(main brackets pattern cursor)
+typeset -gA ZSH_HIGHLIGHT_PATTERNS
+ZSH_HIGHLIGHT_PATTERNS['rm -rf *']='fg=1,bold,underline'
+ZSH_HIGHLIGHT_PATTERNS['git push --force*']='fg=1,bold,underline'
+ZSH_HIGHLIGHT_PATTERNS['git reset --hard*']='fg=1,bold,underline'
 
 # ==================================================
 # Completion styles
 # ==================================================
-zstyle ":completion:*:*:*:*:*" menu select
+if (( $+functions[fzf-tab-complete] )); then
+  zstyle ":completion:*" menu no
+  zstyle ":completion:*:descriptions" format '[%d]'
+  case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in
+    zh_CN*|zh_SG*|zh_Hans*) __fzf_tab_hint='输入筛选 | Enter 插入 | Esc 取消' ;;
+    *) __fzf_tab_hint='Type to filter | Enter: insert | Esc: cancel' ;;
+  esac
+  # Keep Tab's picker on terminal ANSI colors; don't inherit incompatible
+  # history/file picker flags from FZF_DEFAULT_OPTS.
+  zstyle ':fzf-tab:*' fzf-flags --border=rounded "--header=$__fzf_tab_hint" \
+    --color=fg:-1,bg:-1,hl:4,fg+:-1,bg+:-1,hl+:4,border:8,prompt:4,pointer:4,marker:2,header:8
+  unset __fzf_tab_hint
+  zstyle ':fzf-tab:*' group-colors \
+    $'\e[34m' $'\e[35m' $'\e[36m' $'\e[32m' $'\e[33m' $'\e[31m'
+  zstyle ':fzf-tab:*' fzf-bindings 'alt-i:up' 'alt-e:down' 'alt-n:backward-char' 'alt-o:forward-char' \
+    'ctrl-p:up' 'ctrl-e:down' 'ctrl-n:backward-char' 'ctrl-o:forward-char'
+else
+  (( _dots_live )) || zstyle ":completion:*" menu select
+  zstyle ":completion:*:descriptions" format "%F{blue}%B%d%b%f"
+fi
 zstyle ":completion:*" use-cache yes
 zstyle ":completion:*" special-dirs true
 zstyle ":completion:*" squeeze-slashes true
@@ -246,63 +272,37 @@ zstyle ":completion:*" matcher-list \
 # 分组显示 — tab 补全时显示分类标题（命令/文件/选项…）
 zstyle ":completion:*" group-name ""
 zstyle ":completion:*" verbose yes
-zstyle ":completion:*:descriptions" format "%F{blue}%B%d%b%f"
 zstyle ":completion:*:warnings" format "%F{red}%Bno matches%b%f"
 zstyle ":completion:*" rehash true
+if [[ -n __${LS_COLORS:-} ]]; then
+  zstyle ":completion:*" list-colors "__${(s.:.)LS_COLORS}"
+fi
 
 # ==================================================
 # Your local config files (guarded)
 # ==================================================
 [[ -f "$ZDOTDIR/keymap.zsh" ]] && source "$ZDOTDIR/keymap.zsh"
-
-
-
-# ═══════════════════════════════════════════════════════════════════
-# Tmux auto-attach (interactive terminals auto-enter tmux)
-# Uses default layout script to create named windows on first start.
-# ═══════════════════════════════════════════════════════════════════
-if [[ -z "$TMUX" ]] && [[ -n "$PS1" ]] && command -v tmux >/dev/null 2>&1; then
-  # Try to attach existing session; if none, create default layout
-  tmux attach-session 2>/dev/null || exec "$XDG_CONFIG_HOME/tmux/scripts/tmux-default-layout.sh" main
+[[ -f "$ZDOTDIR/help.zsh" ]] && source "$ZDOTDIR/help.zsh"
+if (( ! $+widgets[history-substring-search-up] )); then
+  for mode in viins vicmd; do
+    bindkey -M "$mode" '^[[105;5u' up-line-or-history
+    bindkey -M "$mode" '^E' down-line-or-history
+  done
 fi
+
+
+
 [[ -f "$ZDOTDIR/tabtab/pnpm.zsh" ]] && source "$ZDOTDIR/tabtab/pnpm.zsh"
 [[ -f "$ZDOTDIR/function.zsh" ]] && source "$ZDOTDIR/function.zsh"
+[[ -f "$ZDOTDIR/project.zsh" ]] && source "$ZDOTDIR/project.zsh"
+if (( $+functions[compdef] )); then
+  compdef '_values "Project task" "test[Run tests]" "lint[Check code]" "format[Rewrite formatting]" "run[Run command]"' task
+  compdef '_values "Worktree" "list[Show branches]" "new[Create branch]" "remove[Remove worktree]" "prune[Clean records]"' wt
+  compdef _directories proj
+fi
 
-# Yazi cannot query Ghostty's background through tmux reliably. Give it a
-# tiny appearance-specific config overlay while reusing the real config tree.
-__yazi_appearance_config() {
-  local mode root source item
-  mode="${YAZI_APPEARANCE:-}"
-  if [[ "$mode" != light && "$mode" != dark ]]; then
-    mode="$(__dotfiles_detect_appearance)"
-  fi
-
-  if [[ -n "${YAZI_CONFIG_HOME:-}" ]]; then
-    print -r -- "$YAZI_CONFIG_HOME"
-    return 0
-  fi
-
-  source="${XDG_CONFIG_HOME:-$HOME/.config}/yazi"
-  root="${XDG_CACHE_HOME:-$HOME/.cache}/yazi/appearance-$mode/yazi"
-  mkdir -p "$root"
-  for item in init.lua keymap.toml yazi.toml package.toml cspell.json plugins flavors; do
-    [[ -e "$source/$item" || -L "$source/$item" ]] || continue
-    ln -sfn "$source/$item" "$root/$item"
-  done
-
-  {
-    print -r -- '[flavor]'
-    print -r -- "dark = \"apple-$mode\""
-    print -r -- "light = \"apple-$mode\""
-  } >| "$root/theme.toml"
-  print -r -- "$root"
-}
-
-yazi() {
-  local config_home
-  config_home="$(__yazi_appearance_config)" || return
-  env YAZI_CONFIG_HOME="$config_home" command yazi "$@"
-}
+# Yazi follows terminal OSC appearance natively through tmux 3.6+.
+# YAZI_CONFIG_HOME can still select an explicit alternate configuration.
 
 # ==================================================
 # Tool init
@@ -314,6 +314,27 @@ fi
 if command -v zoxide >/dev/null 2>&1; then
   eval "$(zoxide init zsh)"
 fi
+
+# syntax highlighting should be loaded near the end
+if [[ -o zle && -t 0 && $TERM != dumb ]]; then
+  if [[ -r "$ZSH_PLUGIN_ROOT_XDG/zsh-you-should-use/you-should-use.plugin.zsh" ]]; then
+    YSU_HARDCORE=0
+    YSU_MODE=ALL
+    YSU_MESSAGE_POSITION=after
+    YSU_MESSAGE_FORMAT='Tip  %command  →  %alias'
+    YSU_COLOR=yellow
+    source "$ZSH_PLUGIN_ROOT_XDG/zsh-you-should-use/you-should-use.plugin.zsh"
+  fi
+  if (( $+commands[atuin] )) && [[ ${DOTFILES_HISTORY:-atuin} == atuin ]]; then
+    export ATUIN_CONFIG_DIR="$ZDOTDIR/atuin"
+    eval "$(atuin init zsh --disable-up-arrow)"
+  fi
+fi
+unset _dots_live
+__source_first "zsh-syntax-highlighting" \
+  "$ZSH_PLUGIN_ROOT_BREW/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" \
+  "$ZSH_PLUGIN_ROOT_XDG/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+
 
 # ==================================================
 # Cleanup helper functions / temp vars

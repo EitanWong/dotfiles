@@ -1,0 +1,9 @@
+auto_sync = false
+update_check = false
+enter_accept = false
+style = "compact"
+inline_height = 12
+show_help = true
+bind_up_arrow = false
+bind_ctrl_r = true
+bind_ai_resume = false

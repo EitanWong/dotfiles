@@ -20,9 +20,31 @@ if vim.g.vscode then
 	return
 end
 
+if vim.fn.has("mac") == 1 then
+	-- Finder-launched terminals and editors may not inherit a login shell's PATH.
+	local path = vim.split(vim.env.PATH or "", ":", { plain = true, trimempty = true })
+	local arm = vim.uv.os_uname().machine == "arm64"
+	for _, dir in ipairs(arm and { "/opt/homebrew/bin", "/usr/local/bin" } or { "/usr/local/bin", "/opt/homebrew/bin" }) do
+		if vim.fn.isdirectory(dir) == 1 and not vim.list_contains(path, dir) then
+			table.insert(path, dir)
+		end
+	end
+	vim.env.PATH = table.concat(path, ":")
+end
+
+local settings = require("dotfiles_settings")
+settings.setup()
+vim.api.nvim_create_user_command("DotfilesSettings", settings.open, { desc = settings.t("Neovim settings", "Neovim 设置") })
+vim.keymap.set("n", "<leader>,", settings.open, { desc = settings.t("Settings", "设置") })
+
 require("window")
 require("terminal")
-require("apple_theme").setup()
+
+local function run_current()
+	require("run_current").run()
+end
+vim.keymap.set("n", "<leader>x", run_current, { desc = "Run current script" })
+vim.api.nvim_create_user_command("RunCurrent", run_current, { desc = "Run current script" })
 
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 local lazy_entry = lazypath .. "/lua/lazy/init.lua"
@@ -65,7 +87,6 @@ require("lazy").setup("plugins", {
 		rtp = {
 			disabled_plugins = {
 				"gzip",
-				"health",
 				"man",
 				"matchit",
 				"matchparen",
@@ -82,13 +103,5 @@ require("lazy").setup("plugins", {
 		},
 	},
 })
-
-local commands = require("lazy.view.config").commands
-commands.install = nil
-commands.update = nil
-commands.clean = nil
-commands.check = nil
-commands.restore.button = false
-commands.help = nil
 
 require("editconfig")

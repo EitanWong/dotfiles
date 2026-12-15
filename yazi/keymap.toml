@@ -4,54 +4,61 @@
 [mgr]
 
 prepend_keymap = [
+	{ on = "<A-n>", run = "leave" },
+	{ on = "<A-e>", run = "arrow next" },
+	{ on = "<A-i>", run = "arrow prev" },
+	{ on = "<A-o>", run = "plugin smart-enter" },
 	# Hopping (↑↓ 文件列表导航)
-	{ on = "e", run = "arrow next" },       # ↓ 下个文件
-	{ on = "i", run = "arrow prev" },       # ↑ 上个文件
+	{ on = "e", run = "arrow next", desc = "Next file" },
+	{ on = "i", run = "arrow prev", desc = "Previous file" },
 
-	{ on = "E", run = "arrow 5" },          # Shift+↓ 下5个
-	{ on = "I", run = "arrow -5" },         # Shift+↑ 上5个
+	{ on = "E", run = "arrow 5", desc = "Down five files" },
+	{ on = "I", run = "arrow -5", desc = "Up five files" },
 
 	# Navigation (←→ 目录导航)
-	{ on = "n", run = "leave" },            # ← 上级目录
-	{ on = "o", run = "plugin smart-enter" }, # → 进入目录/打开文件
+	{ on = "n", run = "leave", desc = "Go to parent folder" },
+	{ on = "o", run = "plugin smart-enter", desc = "Enter folder or open file" },
 
-	{ on = "N", run = "back" },             # Shift+← 历史后退
-	{ on = "O", run = "forward" },          # Shift+→ 历史前进
+	{ on = "N", run = "back", desc = "Previous folder in history" },
+	{ on = "O", run = "forward", desc = "Next folder in history" },
 
 	# Seeking (Ctrl+方向 = 预览滚动)
-	{ on = "<C-n>", run = "seek -5" },      # Ctrl+← 预览上滚
-	{ on = "<C-o>", run = "seek 5" },       # Ctrl+→ 预览下滚
+	{ on = "<C-n>", run = "seek -5", desc = "Scroll preview up" },
+	{ on = "<C-o>", run = "seek 5", desc = "Scroll preview down" },
 
 	# Operation
-	{ on = "h", run = "link" },
-	{ on = "H", run = "link --relative" },
-	{ on = "l", run = "link" },
-	{ on = "L", run = "link --relative" },
+	{ on = "h", run = "link", desc = "Create absolute symlink" },
+	{ on = "H", run = "link --relative", desc = "Create relative symlink" },
+	{ on = "l", run = "link", desc = "Create absolute symlink" },
+	{ on = "L", run = "link --relative", desc = "Create relative symlink" },
 
 	# Find
-	{ on = "-", run = "find_arrow" },
-	{ on = "=", run = "find_arrow --previous" },
+	{ on = "-", run = "find_arrow", desc = "Next search match" },
+	{ on = "=", run = "find_arrow --previous", desc = "Previous search match" },
 
 	# Goto
-	{ on = [ "g", "r" ], run = 'shell -- ya emit cd "$(git rev-parse --show-toplevel)"' },
-	{ on = [ "g", "v" ], run = 'shell -- ya emit cd "$(zoxide query Friends)"' },
-	{ on = [ "g", "c" ], run = "plugin vcs-files" },
+	{ on = [ "g", "r" ], run = "plugin vcs-files", desc = "Git files" },
+	{ on = [ "g", "v" ], run = "plugin zoxide", desc = "Visited folders" },
+	{ on = [ "g", "c" ], run = "plugin vcs-files", desc = "Git files" },
+	{ on = [ "g", "<Space>" ], run = "cd --interactive", desc = "Jump to a path" },
 
 	# Shell
-	{ on = "$", run = "shell --block $SHELL" },
+	{ on = "$", run = "shell --block", desc = "Run shell command and wait" },
 
 	# Plugins
-	{ on = "M",          run = "plugin mount" },
-	{ on = "<C-d>",      run = "plugin diff" },
-	{ on = [ "c", "m" ], run = "plugin chmod" },
-	{ on = "<C-1>", run = "plugin toggle-pane max-parent" },
-	{ on = "<C-2>", run = "plugin toggle-pane max-current" },
-	{ on = "<C-3>", run = "plugin toggle-pane max-preview" },
+	{ on = "M", run = "plugin mount", desc = "Manage drives" },
+	{ on = "<C-d>", run = "plugin diff", desc = "Compare files" },
+	{ on = [ "c", "m" ], run = "plugin chmod", desc = "Change permissions" },
+	{ on = "<C-1>", run = "plugin toggle-pane max-parent", desc = "Toggle larger parent pane" },
+	{ on = "<C-2>", run = "plugin toggle-pane max-current", desc = "Toggle larger file pane" },
+	{ on = "<C-3>", run = "plugin toggle-pane max-preview", desc = "Toggle larger preview" },
 ]
 
 [tasks]
 
 prepend_keymap = [
+	{ on = "<A-e>", run = "arrow next" },
+	{ on = "<A-i>", run = "arrow prev" },
 	{ on = "i", run = "arrow prev" },       # ↑ 上个任务
 	{ on = "e", run = "arrow next" },       # ↓ 下个任务
 ]
@@ -59,6 +66,10 @@ prepend_keymap = [
 [spot]
 
 prepend_keymap = [
+	{ on = "<A-n>", run = "swipe prev" },
+	{ on = "<A-e>", run = "arrow next" },
+	{ on = "<A-i>", run = "arrow prev" },
+	{ on = "<A-o>", run = "swipe next" },
 	# ↑↓ 搜索项导航
 	{ on = "e", run = "arrow next" },
 	{ on = "i", run = "arrow prev" },
@@ -70,6 +81,8 @@ prepend_keymap = [
 [pick]
 
 prepend_keymap = [
+	{ on = "<A-e>", run = "arrow next" },
+	{ on = "<A-i>", run = "arrow prev" },
 	{ on = "i", run = "arrow prev" },
 	{ on = "e", run = "arrow next" },
 ]
@@ -77,6 +90,8 @@ prepend_keymap = [
 [input]
 
 prepend_keymap = [
+	{ on = "<A-n>", run = "move -1" },
+	{ on = "<A-o>", run = "move 1" },
 	# Mode
 	{ on = "k",     run = "insert" },
 	{ on = "<C-n>", run = [ "move bol", "insert" ] },
@@ -104,6 +119,8 @@ prepend_keymap = [
 [confirm]
 
 prepend_keymap = [
+	{ on = "<A-e>", run = "arrow next" },
+	{ on = "<A-i>", run = "arrow prev" },
 	{ on = "i", run = "arrow prev" },
 	{ on = "e", run = "arrow next" },
 ]
@@ -111,13 +128,17 @@ prepend_keymap = [
 [cmp]
 
 prepend_keymap = [
-	{ on = "<C-i>", run = "arrow prev" },   # Ctrl+↑ 上个补全
-	{ on = "<C-e>", run = "arrow next" },   # Ctrl+↓ 下个补全
+	{ on = "<A-e>", run = "arrow next" },
+	{ on = "<A-i>", run = "arrow prev" },
+	{ on = "<C-p>", run = "arrow prev", desc = "Previous completion" },
+	{ on = "<C-e>", run = "arrow next", desc = "Next completion" },
 ]
 
 [help]
 
 prepend_keymap = [
+	{ on = "<A-e>", run = "arrow next" },
+	{ on = "<A-i>", run = "arrow prev" },
 	# Navigation
 	{ on = "e", run = "arrow next" },
 	{ on = "i", run = "arrow prev" },

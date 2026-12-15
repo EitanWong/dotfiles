@@ -31,7 +31,8 @@ zle -N colemak-down-5
 # =====================================================================
 
 # Menu select
-bindkey -rpM menuselect ""
+zmodload zsh/complist
+# Keep standard arrows and accept/cancel widgets from complist.
 bindkey -M menuselect "^I"        complete-word
 bindkey -M menuselect "^["        send-break
 bindkey -M menuselect "^[[105;5u" up-line-or-history
@@ -138,6 +139,20 @@ bindkey -M viins "^[[111;5u" vi-add-eol
 bindkey -M viins "^[[44;5u"  edit-command-line
 
 bindkey -M viins 'jk' vi-cmd-mode
+
+() {
+  local map key code widget
+  for key code widget in n D backward-char e B down-line-or-history i A up-line-or-history o C forward-char; do
+    # Reuse the active completion plugin's arrow widgets.
+    bindkey -M viins -s "^[$key" "^[[$code"
+    for map in vicmd menuselect; do
+      bindkey -M "$map" "^[$key" "$widget"
+      bindkey -M "$map" "^[[$code" "$widget"
+      bindkey -M "$map" "^[O$code" "$widget"
+    done
+    bindkey -M menuselect "$key" "$widget"
+  done
+}
 
 # =====================================================================
 # Visual mode

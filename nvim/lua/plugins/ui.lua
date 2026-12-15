@@ -1,3 +1,5 @@
+local t = require("dotfiles_settings").t
+
 return {
 	-- Status
 	{
@@ -6,7 +8,7 @@ return {
 		opts = {
 			options = {
 				-- Re-evaluate the palette whenever `background` changes.
-				theme = function() return require("apple_theme").lualine_theme() end,
+				theme = "catppuccin",
 				component_separators = "·",
 				section_separators = "",
 				globalstatus = true,
@@ -14,8 +16,14 @@ return {
 			sections = {
 				lualine_a = { { "mode", right_padding = 1 } },
 				lualine_b = { "branch", "diff", "diagnostics" },
-				lualine_c = { "filename" },
-				lualine_x = { "filetype" },
+				lualine_c = { { "filename", path = 1, symbols = { modified = "●", readonly = "RO" } } },
+				lualine_x = {
+					{ function()
+						local py = require("python_env").resolve()
+						return vim.fn.fnamemodify(py, ":~")
+					end, cond = function() return vim.bo.filetype == "python" and vim.o.columns > 115 end },
+					"filetype",
+				},
 				lualine_y = { "progress" },
 				lualine_z = {
 					{
@@ -64,11 +72,12 @@ return {
 			}
 
 			return {
-				{ ",a", function() require("telescope.builtin").buffers() end },
-				{ "<leader>;", function() require("telescope.builtin").command_history() end },
+				{ "<leader><leader>", function() require("telescope.builtin").find_files() end, desc = t("Find files", "查找文件") },
+				{ ",a", function() require("telescope.builtin").buffers() end, desc = t("Find open buffers", "查找已打开的文件") },
+				{ "<leader>;", function() require("telescope.builtin").command_history() end, desc = t("Command history", "命令历史") },
 
 				-- Search
-				{ "<leader>e", function() require("telescope.builtin").find_files() end },
+				{ "<leader>e", function() require("telescope.builtin").find_files() end, desc = t("Find files", "查找文件") },
 				{
 					"<leader>E",
 					function()
@@ -77,27 +86,31 @@ return {
 						}
 					end,
 				},
-				{ "<leader>/", function() require("telescope.builtin").live_grep() end },
-				{ "<leader>?", function() require("telescope.builtin").live_grep { additional_args = extr_args } end },
+				{ "<leader>/", function() require("telescope.builtin").live_grep() end, desc = t("Search project", "搜索项目") },
+				{ "<leader>F", function() require("telescope.builtin").live_grep { additional_args = extr_args } end },
 
 				-- LSP
 				{
 					"<leader>l",
 					function() require("telescope.builtin").lsp_references { initial_mode = "normal", reuse_win = true } end,
+					desc = t("Find symbol references", "查找符号引用"),
 				},
 				{
 					"<leader>b",
 					function() require("telescope.builtin").lsp_definitions { initial_mode = "normal", reuse_win = true } end,
+					desc = t("Find symbol definitions", "跳到符号定义"),
 				},
 				{
 					"<leader>m",
 					function() require("telescope.builtin").lsp_type_definitions { initial_mode = "normal", reuse_win = true } end,
+					desc = t("Find type definitions", "查找类型定义"),
 				},
 				{
-					"<leader>i",
+					"<leader>I",
 					function() require("telescope.builtin").lsp_implementations { initial_mode = "normal", reuse_win = true } end,
+					desc = t("Find implementations", "查找实现"),
 				},
-				{ "<leader>u", function() require("telescope.builtin").lsp_dynamic_workspace_symbols() end },
+				{ "<leader>u", function() require("telescope.builtin").lsp_dynamic_workspace_symbols() end, desc = t("Search workspace symbols", "搜索工作区符号") },
 			}
 		end,
 		config = function()
@@ -108,6 +121,8 @@ return {
 			telescope.setup {
 				defaults = {
 					scroll_strategy = "limit",
+					sorting_strategy = "ascending",
+					layout_config = { horizontal = { prompt_position = "top", preview_width = 0.52 }, width = 0.90, height = 0.82 },
 					prompt_prefix = " ",
 					selection_caret = " ",
 					multi_icon = " ",
@@ -115,18 +130,27 @@ return {
 						-- https://github.com/nvim-telescope/telescope.nvim/blob/master/lua/telescope/mappings.lua#L133
 						i = {
 							["<C-n>"] = false, -- disable default keybinding
+							["<C-i>"] = actions.move_selection_previous,
 
 							-- Colemak insert mode (Telescope)
 							["<C-u>"] = actions.cycle_history_prev,  -- keep (Tab conflict with C-i)
-							["<C-e>"] = actions.cycle_history_next,
-							["<M-i>"] = actions.preview_scrolling_up,
-							["<M-e>"] = actions.preview_scrolling_down,
+							["<C-e>"] = actions.move_selection_next,
+							["<C-p>"] = actions.move_selection_previous,
+							["<M-i>"] = actions.move_selection_previous,
+							["<M-e>"] = actions.move_selection_next,
+							["<Up>"] = actions.move_selection_previous,
+							["<Down>"] = actions.move_selection_next,
+							["<M-n>"] = { "<Left>", type = "command" },
+							["<M-o>"] = { "<Right>", type = "command" },
+							["<M-u>"] = actions.preview_scrolling_up,
+							["<M-d>"] = actions.preview_scrolling_down,
 							["<C-h>"] = actions.select_horizontal,
 							["<C-t>"] = actions.select_tab,
 							["<C-q>"] = trouble.open,
 						},
 						n = {
-							["k"] = false, -- disable default keybinding
+							["<C-i>"] = actions.move_selection_previous,
+							["k"] = function() vim.cmd.startinsert() end,
 							["<S-Tab>"] = false, -- disable default keybinding
 
 							["<Tab>"] = actions.toggle_selection,
@@ -137,30 +161,24 @@ return {
 							["I"] = function(prompt_bufnr) require("telescope.actions.set").shift_selection(prompt_bufnr, -5) end,
 							["E"] = function(prompt_bufnr) require("telescope.actions.set").shift_selection(prompt_bufnr, 5) end,
 							["<C-u>"] = actions.cycle_history_prev,  -- keep C-u (Tab conflict with C-i)
-							["<C-e>"] = actions.cycle_history_next,
-							["<M-i>"] = actions.preview_scrolling_up,
-							["<M-e>"] = actions.preview_scrolling_down,
+							["<C-e>"] = actions.move_selection_next,
+							["<C-p>"] = actions.move_selection_previous,
+							["<M-i>"] = actions.move_selection_previous,
+							["<M-e>"] = actions.move_selection_next,
+							["<Up>"] = actions.move_selection_previous,
+							["<Down>"] = actions.move_selection_next,
+							["<M-n>"] = { "<Left>", type = "command" },
+							["<M-o>"] = { "<Right>", type = "command" },
+							["<M-u>"] = actions.preview_scrolling_up,
+							["<M-d>"] = actions.preview_scrolling_down,
+							["n"] = { "h", type = "command" },
+							["o"] = { "l", type = "command" },
 							["s"] = actions.select_vertical,
 							["h"] = actions.select_horizontal,
 							["t"] = actions.select_tab,
 							["<C-q>"] = trouble.open,
 						},
 					},
-					buffer_previewer_maker = function(filepath, bufnr, opts)
-						require("plenary.job")
-							:new({
-								command = "file",
-								args = { "-b", "--mime", filepath },
-								on_exit = function(j)
-									if j:result()[1]:find("charset=binary", 1, true) then
-										vim.schedule(function() vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, { "BINARY" }) end)
-									else
-										require("telescope.previewers").buffer_previewer_maker(filepath, bufnr, opts)
-									end
-								end,
-							})
-							:sync()
-					end,
 				},
 				pickers = {
 					find_files = { previewer = false },
@@ -170,48 +188,12 @@ return {
 					lsp_definitions = { theme = "ivy" },
 					lsp_type_definitions = { theme = "ivy" },
 					lsp_implementations = { theme = "ivy" },
-					lsp_dynamic_workspace_symbols = {
-						sorter = telescope.extensions.fzy_native.native_fzy_sorter(),
-					},
-				},
-				extensions = {
-					fzy_native = {
-						override_generic_sorter = true,
-						override_file_sorter = true,
-					},
-					-- TODO: remove this once https://github.com/danielfalk/smart-open.nvim/issues/71 gets resolved
-					smart_open = {
-						mappings = {
-							i = {
-								["<C-w>"] = function() vim.api.nvim_input("<c-s-w>") end,
-							},
-						},
-					},
+					lsp_dynamic_workspace_symbols = { theme = "ivy" },
 				},
 			}
 
-			telescope.load_extension("fzy_native")
 		end,
 	},
-	{
-		"danielfalk/smart-open.nvim",
-		dependencies = {
-			{ "kkharji/sqlite.lua", lazy = true },
-			{ "nvim-telescope/telescope-fzy-native.nvim", lazy = true },
-		},
-		keys = {
-			{
-				"<leader><leader>",
-				function()
-					require("telescope").extensions.smart_open.smart_open(
-						require("telescope.themes").get_dropdown { cwd_only = true, previewer = false }
-					)
-				end,
-			},
-		},
-		config = function() require("telescope").load_extension("smart_open") end,
-	},
-
 	-- Manage LSP servers
 	{
 		"mason-org/mason.nvim",
@@ -223,7 +205,7 @@ return {
 			ui = {
 				keymaps = {
 					-- https://github.com/mason-org/mason.nvim/blob/main/lua/mason/settings.lua#L87
-					toggle_package_expand = "<Tag>",
+					toggle_package_expand = "<Tab>",
 					install_package = "k",
 					update_all_packages = "K",
 					uninstall_package = "x",

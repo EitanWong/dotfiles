@@ -34,24 +34,9 @@ rev = "cbc4450"
 hash = "d6f60c24d8c0cf57a855bf46115b2502"
 
 [[plugin.deps]]
-use = "yazi-rs/plugins:piper"
-rev = "cbc4450"
-hash = "2143a53182dbbe935a1abd1623424aa5"
-
-[[plugin.deps]]
-use = "yazi-rs/plugins:types"
-rev = "cbc4450"
-hash = "1e047e1b13b5e3fc6ab1f5d0d04a14e2"
-
-[[plugin.deps]]
-use = "TKperson/yazip"
-rev = "de4098e"
-hash = "2650b3b34087f3bfaa95846149a17f2e"
-
-[[plugin.deps]]
-use = "yazi-rs/plugins:zoom"
-rev = "b886025"
-hash = "23d704e18d864036fc65c188bc6b2e47"
+use = "imsi32/yatline"
+rev = "dc44b73"
+hash = "fa488655544e367e5439a9748d28519e"
 
 [flavor]
 deps = []

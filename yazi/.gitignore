@@ -11,3 +11,5 @@ flavors/*
 plugins/*
 !plugins/folder-rules.yazi/
 !plugins/folder-rules.yazi/**
+!plugins/markdown-preview.yazi/
+!plugins/markdown-preview.yazi/**

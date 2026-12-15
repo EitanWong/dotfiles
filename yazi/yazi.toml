@@ -1,3 +1,6 @@
+[which]
+sort_by = "key"
+
 [mgr]
 ratio          = [ 2, 4, 5 ]
 linemode       = "size"
@@ -13,38 +16,40 @@ max_width  = 600
 max_height = 600
 # Ghostty falls back to chafa for ANSI image previews inside tmux.
 image_filter = "lanczos3"
-prefilter_paths = ["node_modules", ".git", "vendor", "__pycache__", ".cache", "target"]
 
 [opener]
 edit = [
-	{ run = '${EDITOR:=vi} "$@"', desc = "$EDITOR", block = true },
-	{ run = 'code "$@"', orphan = true },
+  { run = 'nvim %s', desc = "Neovim", block = true },
+  { run = 'code %s', desc = "VS Code", orphan = true },
 ]
 open = [
-	{ run = 'if command -v open >/dev/null 2>&1; then open "$@"; elif command -v xdg-open >/dev/null 2>&1; then xdg-open "$@"; elif command -v explorer.exe >/dev/null 2>&1; then explorer.exe "$@"; fi', orphan = true },
+  { run = 'open %s', for = "macos" },
+  { run = 'xdg-open %s1', for = "linux", orphan = true },
+  { run = 'start "" %s1', for = "windows", orphan = true },
 ]
 play = [
-	{ run = 'if command -v mpv >/dev/null 2>&1; then mpv --force-window "$@"; elif command -v ffplay >/dev/null 2>&1; then ffplay "$@"; elif command -v open >/dev/null 2>&1; then open "$@"; elif command -v xdg-open >/dev/null 2>&1; then xdg-open "$@"; elif command -v explorer.exe >/dev/null 2>&1; then explorer.exe "$@"; fi', orphan = true },
-	{ run = '''mediainfo "$1"; echo "Press enter to exit"; read''', block = true, desc = "Show media info" },
+  { run = 'open %s', for = "macos" },
+  { run = 'xdg-open %s1', for = "linux", orphan = true },
+  { run = 'start "" %s1', for = "windows", orphan = true },
 ]
 extract = [
-	{ run = 'ya pub extract --list "$@"', desc = "Extract here" },
-]
-subtitle = [
-	{ run = ''' echo sub-add "'$0'" | socat - /tmp/mpv.sock ''', desc = "Add sub to MPV" },
-	{ run = ''' opencc -c tw2sp -i "$1" -o "$1" ''', desc = "TW to SC" },
+  { run = 'ya pub extract --list %s', desc = "Extract here" },
 ]
 
 [open]
 prepend_rules = [
-	{ url = "*.{ass,srt,ssa,sty,sup,vtt}", use = [ "subtitle", "edit" ] },
+	{ url = "*.{ass,srt,ssa,sty,sup,vtt}", use = [ "edit", "open" ] },
 ]
 
 [tasks]
-image_alloc = 0
-image_bound = [ 0, 0 ]
+image_alloc = 268435456
+image_bound = [ 6000, 6000 ]
 
 [plugin]
+prepend_previewers = [
+	{ url = "*.md", run = "markdown-preview" },
+	{ url = "*.markdown", run = "markdown-preview" },
+]
 prepend_fetchers = [
 	{ id = "git", url = "*", run = "git", group = "git" },
 	{ id = "git", url = "*/", run = "git", group = "git" },

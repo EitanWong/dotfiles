@@ -1,173 +1,105 @@
 # Eitan's dotfiles
 
-A portable terminal environment built around Ghostty, Neovim, tmux, Yazi,
-LazyGit, Starship, and Git with Zsh or PowerShell.
+A small terminal environment for macOS, Linux, WSL, and Windows with consistent visuals and Colemak-friendly navigation.
 
-The configuration is designed to keep a consistent light/dark palette, make
-Colemak navigation predictable across tools, and start cleanly when optional
-programs are not installed. These are personal, opinionated dotfiles; review
-the configuration before installing it on a new machine.
+面向 macOS、Linux、WSL 和 Windows 的统一终端开发环境，包含 Ghostty、Zsh、tmux、Neovim、Yazi、LazyGit、Starship 和 Git。
 
-## Components
+## One-line setup | 一键安装
 
-| Path | Purpose |
-| --- | --- |
-| [`ghostty/`](ghostty/) | Single Ghostty config entry point, adaptive themes, shaders, and shortcuts |
-| [`nvim/`](nvim/) | Neovim 0.11+ with `lazy.nvim`, LSP, completion, Git tools, and adaptive theme |
-| [`tmux/`](tmux/) | Colemak pane/window navigation, appearance-aware status line, persistence, and TPM plugins |
-| [`yazi/`](yazi/) | File manager configuration, plugins, and light/dark Apple-inspired flavors |
-| [`lazygit/`](lazygit/) | Git UI colors and Colemak-oriented navigation |
-| [`zsh/`](zsh/) | Zsh startup, vi-style editing, completion, FZF, Starship, and Zoxide integration |
-| [`starship.toml`](starship.toml) | Minimal prompt using terminal ANSI colors |
-| [`git/`](git/) | Global Git ignore rules |
-| [`gh/`](gh/) | GitHub CLI preferences; credentials are kept out of the repository |
-| [`powershell/`](powershell/) | Windows PowerShell profile bridge |
-| [`install.sh`](install.sh), [`install.ps1`](install.ps1) | Unix symlink installer and Windows copy installer |
-
-## Appearance
-
-Ghostty uses one [`ghostty/config.ghostty`](ghostty/config.ghostty) file on all
-platforms. Its `theme` setting selects `liquid-light.conf` or
-`liquid-dark.conf` from the detected desktop appearance. macOS uses native
-window appearance and glass where supported; Linux uses compositor blur when
-available. Platform-specific Ghostty options are ignored on other platforms.
-
-The light theme uses dark foregrounds on a light background, including ANSI
-white, so applications that request bright white text remain readable. Neovim
-follows macOS appearance when available and otherwise uses terminal/background
-information. Yazi maps system light and dark themes to `apple-light` and
-`apple-dark`. tmux updates its palette on attach, focus, and Ghostty light/dark
-theme events.
-
-For shell integrations such as tmux, set `DOTFILES_APPEARANCE=light` or
-`DOTFILES_APPEARANCE=dark` to override automatic detection. This variable does
-not change Ghostty's own system appearance detection. Neovim also accepts
-`NVIM_THEME=light` or `NVIM_THEME=dark`; Yazi accepts `YAZI_APPEARANCE=light`
-or `YAZI_APPEARANCE=dark`. Remove the variable to return to automatic detection.
-
-## Colemak navigation
-
-Directional movement is consistent across Neovim, tmux, Yazi, LazyGit, Zsh,
-FZF, and Ghostty:
-
-| Key | Direction | Common shifted behavior |
-| --- | --- | --- |
-| `n` | left | line edge, history back, or larger movement |
-| `e` | down | larger downward movement |
-| `i` | up | larger upward movement |
-| `o` | right | line edge, history forward, or larger movement |
-
-Primary entry points: Neovim leader `Space`; tmux prefix `Ctrl-A`; tmux pane
-navigation `Ctrl-A`, then `n/e/i/o`; Ghostty split navigation
-`Super-Shift-n/e/i/o`; Zsh insert-to-command mode `jk`.
-
-Ghostty's complete shortcut reference is in [`ghostty/KEYBINDINGS.md`](ghostty/KEYBINDINGS.md).
-
-## Platform support
-
-Install only the layers supported by the host. Components are independent, so
-you can also install the programs you use individually.
-
-| Host | Installer and config locations | Notes |
-| --- | --- | --- |
-| macOS | `install.sh`; configs under `${XDG_CONFIG_HOME:-~/.config}` | Zsh, Ghostty, tmux, Yazi, Neovim, LazyGit, and Starship; native macOS appearance integration |
-| Linux | `install.sh`; configs under `${XDG_CONFIG_HOME:-~/.config}` | Zsh, Ghostty, tmux, Yazi, Neovim, LazyGit, and Starship; desktop appearance detection depends on portal/desktop support |
-| Windows | `install.ps1`; Ghostty, LazyGit, and Yazi under `%APPDATA%`, Neovim under `%LOCALAPPDATA%`, Starship under `$HOME\.config` | PowerShell profile bridge; use WSL and `install.sh` for the Zsh/tmux environment |
-
-The Unix installer links component directories and `starship.toml` into the
-XDG config directory. The Windows installer copies supported components. Both
-create timestamped backups when a destination already exists. The Ghostty
-configuration directory contains one managed entry point, `config.ghostty`;
-the installer does not generate platform-specific config files.
-
-## Requirements
-
-Install applications separately with the package manager for your platform.
-The main configuration supports Neovim 0.11+ and tmux 3.6+; other integrations
-are used when the corresponding program is available. Common tools include
-Ghostty, Yazi/`ya`, LazyGit, GitHub CLI, Starship, FZF, fd, ripgrep, Zoxide,
-jq, and a system clipboard utility. JetBrainsMono Nerd Font Mono is recommended
-but not required. Neovim manages supported language servers, formatters,
-linters, and debuggers through Mason where configured.
-
-## Install
-
-### macOS, Linux, or WSL
-
-Clone the repository and run the installer. Set `XDG_CONFIG_HOME` first if you
-want to use a config directory other than `~/.config`.
+### macOS / Linux / WSL
 
 ```bash
 git clone https://github.com/EitanWong/dotfiles.git ~/.dotfiles
 ~/.dotfiles/install.sh
 ```
 
-The installer links the Ghostty directory, Git settings, and supported app
-configurations. It configures Git's global excludes file and links the Zsh
-startup file. GitHub CLI authentication such as `gh/hosts.yml` remains local
-and is not committed.
-
 ### Windows PowerShell
 
-Run from a cloned checkout as the current user:
-
 ```powershell
-git clone https://github.com/EitanWong/dotfiles.git "$HOME\.dotfiles"
-Set-Location "$HOME\.dotfiles"
+git clone https://github.com/EitanWong/dotfiles.git $HOME\.dotfiles
+Set-Location $HOME\.dotfiles
 .\install.ps1
 ```
 
-The script accepts `-ConfigHome` to override its default `$HOME\.config` path.
-It copies supported app settings, configures the global Git ignore file, and
-installs the PowerShell profile bridge. Install WSL separately for the Unix
-shell and tmux environment.
+The installers create timestamped backups before linking or copying configuration. Restart your terminal after installation.
 
-## Initialize plugins
+安装脚本会先创建时间戳备份，再链接或复制配置。安装完成后重启终端。
 
-Neovim installs `lazy.nvim` automatically. Initialize the plugin managers for
-the other tools you use:
+## First steps | 第一次使用
 
-```bash
-nvim --headless "+Lazy! sync" +qa
-
-git clone --depth 1 https://github.com/tmux-plugins/tpm \
-  "${XDG_CONFIG_HOME:-$HOME/.config}/tmux/plugins/tpm"
-"${XDG_CONFIG_HOME:-$HOME/.config}/tmux/plugins/tpm/bin/install_plugins"
-
-ya pkg install
+```text
+help              show the complete help / 查看完整帮助
+dothelp           show the quick guide / 查看常用操作
+tmux              enter or reuse a session / 进入或复用工作会话
+nvim .            open the current project / 打开当前项目
+ya                open the file manager / 打开文件管理器
+lg                open LazyGit / 打开 LazyGit
 ```
 
-Run only the commands for applications installed on this host. tmux plugins
-are managed by TPM; Yazi package versions are recorded in
-[`yazi/package.toml`](yazi/package.toml).
+In Neovim, press `Space` for the action menu. Use `Space h` for shortcuts, `Space H` for commands, and `Space ,` for settings.
 
-## Validate changes
+Neovim 中按 `Space` 查看操作菜单，`Space h` 搜索快捷键，`Space H` 搜索命令，`Space ,` 打开设置。
 
-These examples assume the default `~/.config` location. Adjust paths if
-`XDG_CONFIG_HOME` or the Windows config locations differ.
+## Direction keys | 统一方向键
+
+The same Colemak direction logic is used across Neovim, tmux, Yazi, fzf, Zsh, and LazyGit.
+
+Neovim、tmux、Yazi、fzf、Zsh 和 LazyGit 使用同一套 Colemak 逻辑。
+
+| Key | Direction |
+| --- | --- |
+| `n` | left / 左 |
+| `e` | down / 下 |
+| `i` | up / 上 |
+| `o` | right / 右 |
+
+The default tmux prefix is `Ctrl-a`, followed by `n/e/i/o` for pane movement.
+
+tmux 默认前缀是 `Ctrl-a`，然后使用 `n/e/i/o` 切换面板。
+
+## Python workflow | Python 开发
+
+Neovim uses the project `.venv` with Pyright, Ruff, auto-imports, formatting, diagnostics, and debugging.
+
+Neovim 使用项目 `.venv`，并提供 Pyright、Ruff、自动导入、格式化、诊断和调试支持。
+
+| Action | Key |
+| --- | --- |
+| completion / 补全 | `Tab`, `Shift-Tab`, `Enter` |
+| add imports / 添加导入 | `Space i` |
+| organize imports / 组织导入 | `Space o` |
+| code actions / 代码操作 | `Space a` |
+| format / 格式化 | `Space f` |
+| run current file / 运行当前文件 | `Space x` |
+
+## Appearance and settings | 外观与设置
+
+Themes follow the system appearance. Open Neovim settings with `:DotfilesSettings` or `Space ,`.
+
+主题跟随系统浅色或深色模式。使用 `:DotfilesSettings` 或 `Space ,` 打开 Neovim 设置。
+
+## Update | 更新
 
 ```bash
-nvim --headless ~/.config/nvim/init.lua "+lua vim.wait(500)" +qa
-tmux -L dotfiles-check -f ~/.config/tmux/tmux.conf new-session -d
-tmux -L dotfiles-check kill-server
-yazi --debug
-lazygit --use-config-file ~/.config/lazygit/config.yml --config >/dev/null
-zsh -n ~/.config/zsh/.zshenv ~/.config/zsh/.zprofile ~/.config/zsh/.zshrc \
-  ~/.config/zsh/keymap.zsh ~/.config/zsh/function.zsh
-ghostty +validate-config --config-file ~/.config/ghostty/config.ghostty
+cd ~/.dotfiles
+git pull
+./install.sh
 ```
 
-Run only checks for installed applications. On Windows, Ghostty's installed
-config path is `%APPDATA%\ghostty\config.ghostty`.
+## Verify | 检查
 
-## Maintenance
+```bash
+sh -n install.sh
+nvim --headless -u ~/.config/nvim/init.lua -c 'qa!'
+zsh -n ~/.config/zsh/.zshrc ~/.config/zsh/keymap.zsh ~/.config/zsh/function.zsh
+```
 
-- Neovim plugin versions are pinned in [`nvim/lazy-lock.json`](nvim/lazy-lock.json).
-- Keep authentication, downloaded plugins, caches, session data, compiled shell files, and generated verification output out of commits.
-- Check theme changes in both light and dark appearance modes on the platforms you support.
-- The repository's [`ghostty/`](ghostty/) directory should have only one config entry point: `config.ghostty`.
+## More docs | 目录导航
 
-## License
+- `START_HERE.md` detailed onboarding / 详细上手说明
+- `ghostty/KEYBINDINGS.md` terminal shortcuts / 终端快捷键
+- `tmux/scripts/tmux-help.txt` session and window help / 会话和窗口操作
 
-Configuration authored in this repository may be reused with attribution.
-Vendored themes, shaders, and plugins retain their respective upstream licenses.
+Personal configuration may be reused with attribution. Third-party components remain under their original licenses.
+
+个人配置可以在注明来源后复用。第三方插件、主题和 shader 按各自许可证使用。

@@ -10,6 +10,9 @@ $DotfilesRoot = if ($env:DOTFILES_ROOT) {
 $env:XDG_CONFIG_HOME = if ($env:XDG_CONFIG_HOME) { $env:XDG_CONFIG_HOME } else { Join-Path $HOME ".config" }
 $env:STARSHIP_CONFIG = Join-Path $env:XDG_CONFIG_HOME "starship.toml"
 $env:GH_CONFIG_DIR = Join-Path $env:XDG_CONFIG_HOME "gh"
+if ($env:TERM_PROGRAM -eq "ghostty") {
+    $env:MDCAT_IMAGE_PROTOCOL = "kitty"
+}
 
 if (Get-Command starship -ErrorAction SilentlyContinue) {
     Invoke-Expression (&starship init powershell | Out-String)

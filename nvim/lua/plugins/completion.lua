@@ -1,3 +1,5 @@
+local t = require("dotfiles_settings").t
+
 local icons = {
 	Keyword = "󰌋",
 	Operator = "󰆕",
@@ -8,6 +10,7 @@ local icons = {
 
 	Method = "",
 	Function = "󰊕",
+	Copilot = "",
 	Constructor = "",
 
 	Class = "",
@@ -37,12 +40,11 @@ local icons = {
 return {
 	{
 		"L3MON4D3/LuaSnip",
-		dependencies = {
-			"rafamadriz/friendly-snippets",
-			config = function()
-				vim.schedule(function() require("luasnip.loaders.from_vscode").lazy_load() end)
-			end,
-		},
+		dependencies = { "rafamadriz/friendly-snippets" },
+		config = function(_, opts)
+			require("luasnip").config.setup(opts)
+			require("luasnip.loaders.from_vscode").lazy_load()
+		end,
 		lazy = true,
 		opts = {
 			history = true,
@@ -52,47 +54,109 @@ return {
 	{
 		"hrsh7th/nvim-cmp",
 		event = { "InsertEnter", "CmdlineEnter" },
+		keys = {
+			{ "<leader><Tab>", "a<C-Space>", remap = true, desc = t("Show completions", "显示补全") },
+		},
 		dependencies = {
 			{ "hrsh7th/cmp-nvim-lsp", lazy = true },
+			{ "zbirenbaum/copilot-cmp", lazy = true, dependencies = { "zbirenbaum/copilot.lua" } },
 			{ "hrsh7th/cmp-buffer", lazy = true },
 			{ "hrsh7th/cmp-cmdline", lazy = true },
 			{ "hrsh7th/cmp-path", lazy = true },
+			{ "hrsh7th/cmp-nvim-lsp-signature-help", lazy = true },
 
 			-- For luasnip users
 			{ "saadparwaiz1/cmp_luasnip", lazy = true },
 		},
 		config = function()
 			local cmp = require("cmp")
-			cmp.setup {
+			require("copilot_cmp").setup()
+			local function step(direction)
+				return cmp.mapping(function(fallback)
+					if not cmp.visible() then return fallback() end
+					direction({ behavior = cmp.SelectBehavior.Select })
+				end, { "i", "c" })
+			end
+			cmp.setup({
 				preselect = cmp.PreselectMode.None,
+				performance = { debounce = 45, max_view_entries = 40 },
+				experimental = { ghost_text = { hl_group = "CmpGhostText" } },
 				mapping = {
 					["<C-Space>"] = cmp.mapping.complete(),
-					["<C-u>"] = cmp.mapping.select_prev_item { behavior = cmp.SelectBehavior.Select },
-					["<C-e>"] = cmp.mapping.select_next_item { behavior = cmp.SelectBehavior.Select },
+					["<Tab>"] = cmp.mapping(function(fallback)
+						local snippets = require("luasnip")
+						if cmp.visible() then
+							cmp.select_next_item()
+						elseif snippets.expand_or_locally_jumpable() then
+							snippets.expand_or_jump()
+						else
+							fallback()
+						end
+					end, { "i", "s" }),
+					-- Ctrl-i and Tab share one terminal keycode. Register this after
+					-- the Tab fallback so the shared key always moves upward.
+					["<C-i>"] = cmp.mapping.select_prev_item({ behavior = cmp.SelectBehavior.Select }),
+					["<S-Tab>"] = cmp.mapping(function(fallback)
+						local snippets = require("luasnip")
+						if cmp.visible() then
+							cmp.select_prev_item()
+						elseif snippets.jumpable(-1) then
+							snippets.jump(-1)
+						else
+							fallback()
+						end
+					end, { "i", "s" }),
+					["<C-u>"] = cmp.mapping.select_prev_item({ behavior = cmp.SelectBehavior.Select }),
+					["<C-e>"] = cmp.mapping.select_next_item({ behavior = cmp.SelectBehavior.Select }),
+					["<M-i>"] = step(cmp.select_prev_item),
+					["<M-e>"] = step(cmp.select_next_item),
+					["<Up>"] = step(cmp.select_prev_item),
+					["<Down>"] = step(cmp.select_next_item),
 					["<M-u>"] = cmp.mapping.scroll_docs(-4),
-					["<M-e>"] = cmp.mapping.scroll_docs(4),
-					["<CR>"] = cmp.mapping.confirm { select = true },
-					["<S-CR>"] = cmp.mapping.confirm { select = true, behavior = cmp.ConfirmBehavior.Replace },
+					["<M-d>"] = cmp.mapping.scroll_docs(4),
+					["<CR>"] = cmp.mapping.confirm({ select = false }),
+					["<S-CR>"] = cmp.mapping.confirm({ select = true, behavior = cmp.ConfirmBehavior.Replace }),
 				},
 				snippet = {
-					expand = function(args) require("luasnip").lsp_expand(args.body) end,
+					expand = function(args)
+						require("luasnip").lsp_expand(args.body)
+					end,
 				},
 				completion = {
-					completeopt = "menu,menuone,noinsert",
+					completeopt = "menu,menuone,noinsert,noselect",
 				},
 				window = {
-					completion = cmp.config.window.bordered(),
+					completion = cmp.config.window.bordered({
+						winhighlight = "Normal:Pmenu,FloatBorder:FloatBorder,CursorLine:PmenuSel,Search:None",
+						max_height = 10,
+						scrolloff = 2,
+					}),
 					documentation = cmp.config.window.bordered(),
 				},
 				sources = {
-					{ name = "nvim_lsp" },
+					{ name = "copilot", priority = 1100, group_index = 1 },
+					{ name = "nvim_lsp", priority = 1000 },
+					{ name = "nvim_lsp_signature_help", priority = 900 },
 					{ name = "path" },
-					{ name = "buffer" },
+					{ name = "buffer", keyword_length = 3 },
 					{ name = "luasnip" },
 				},
 				formatting = {
 					fields = { "kind", "abbr", "menu" },
 					format = function(entry, item)
+						item.menu = ({
+							copilot = "✦ Copilot",
+							nvim_lsp = "LSP",
+							nvim_lsp_signature_help = "Signature",
+							luasnip = "Snippet",
+							path = "Path",
+							buffer = "Buffer",
+						})[entry.source.name]
+						if vim.bo.filetype == "python" and entry.source.name == "nvim_lsp" then
+							local edit = (entry.completion_item.additionalTextEdits or {})[1]
+							local mod = edit and edit.newText:match("from%s+([%w_.]+)")
+							item.menu = mod and ("↳ " .. vim.fn.strcharpart(mod, 0, 28)) or (edit and "Auto import" or "Pyright")
+						end
 						item.kind = icons[item.kind] or item.kind
 
 						local truncated = vim.fn.strcharpart(item.abbr, 0, 30)
@@ -103,9 +167,28 @@ return {
 						return item
 					end,
 				},
-			}
+			})
+			cmp.setup.filetype("python", {
+				sources = cmp.config.sources({
+					{ name = "copilot", priority = 1100, group_index = 1 },
+					{ name = "nvim_lsp_signature_help", priority = 1100 },
+					{
+						name = "nvim_lsp",
+						priority = 1000,
+						keyword_length = 1,
+					},
+					{ name = "luasnip" },
+					{ name = "path" },
+				}, {
+					{ name = "buffer", keyword_length = 3 },
+				}),
+			})
 
 			local mapping = {
+				["<M-i>"] = step(cmp.select_prev_item),
+				["<M-e>"] = step(cmp.select_next_item),
+				["<Up>"] = step(cmp.select_prev_item),
+				["<Down>"] = step(cmp.select_next_item),
 				["<Tab>"] = cmp.mapping(function()
 					if cmp.visible() then
 						cmp.select_next_item()
@@ -165,14 +248,17 @@ return {
 			},
 		},
 		-- TODO: remove this block when https://github.com/windwp/nvim-autopairs/pull/363 is merged
-		config = function(opts)
+		config = function(_, opts)
 			local autopairs = require("nvim-autopairs")
 			local Rule = require("nvim-autopairs.rule")
 			local cond = require("nvim-autopairs.conds")
 			autopairs.setup(opts)
-			autopairs.add_rules {
-				Rule("<", ">"):with_pair(cond.before_regex("%a+")):with_move(function(o) return o.char == ">" end),
-			}
+			require("cmp").event:on("confirm_done", require("nvim-autopairs.completion.cmp").on_confirm_done())
+			autopairs.add_rules({
+				Rule("<", ">"):with_pair(cond.before_regex("%a+")):with_move(function(o)
+					return o.char == ">"
+				end),
+			})
 		end,
 		-- END TODO
 	},
@@ -196,7 +282,9 @@ return {
 				textobject = "<leader>c",
 			},
 			hooks = {
-				pre = function() require("ts_context_commentstring.internal").update_commentstring {} end,
+				pre = function()
+					require("ts_context_commentstring.internal").update_commentstring({})
+				end,
 			},
 		},
 	},
@@ -206,6 +294,13 @@ return {
 		keys = {
 			{ "<C-k>", nil, mode = { "n", "v" } },
 			{ "<C-m>", nil, mode = { "n", "v" } },
+			{ "<leader>A", nil, desc = "Select all matches" },
+			{
+				"<leader>C",
+				[[:VMSearch ^\s*\zs#.*$<CR>]],
+				mode = "x",
+				desc = "Select existing # comments",
+			},
 		},
 		init = function()
 			vim.g.VM_default_mappings = 0
@@ -214,7 +309,7 @@ return {
 				["Find Under"] = "<C-k>",
 				["Find Subword Under"] = "<C-k>",
 				["Add Cursor Down"] = "<C-m>",
-				["Select All"] = "<leader>a",
+				["Select All"] = "<leader>A",
 				["Goto Next"] = "-",
 				["Goto Prev"] = "=",
 				["Skip Region"] = "q",
@@ -255,8 +350,8 @@ return {
 	{
 		"Wansmer/treesj",
 		keys = {
-			{ "j", ":TSJSplit<CR>", silent = true },
-			{ "J", ":TSJJoin<CR>", silent = true },
+			{ "<leader>j", ":TSJSplit<CR>", silent = true, desc = "Split code structure" },
+			{ "<leader>J", ":TSJJoin<CR>", silent = true, desc = "Join code structure" },
 		},
 		dependencies = { "nvim-treesitter/nvim-treesitter" },
 		opts = {
@@ -271,9 +366,18 @@ return {
 		keys = {
 			{
 				"<leader>r",
-				function() return ":IncRename " .. vim.fn.expand("<cword>") end,
+				function()
+					if #vim.lsp.get_clients({ bufnr = 0, method = "textDocument/rename" }) == 0 then
+						vim.schedule(function()
+							vim.notify(t("No language server supports rename here. Run :LspInfo to check.", "当前文件没有支持重命名的语言服务器。请用 :LspInfo 检查。"), vim.log.levels.INFO)
+						end)
+						return ""
+					end
+					return ":IncRename " .. vim.fn.expand("<cword>")
+				end,
 				silent = true,
 				expr = true,
+					desc = t("Rename symbol with preview", "预览并重命名符号"),
 			},
 		},
 		opts = {
@@ -308,9 +412,9 @@ return {
 			},
 		},
 		config = function()
-			require("gitlinker").setup {
+			require("gitlinker").setup({
 				mappings = nil,
-			}
+			})
 		end,
 	},
 }

@@ -44,3 +44,59 @@ map("n", "<C-w>+", action("workbench.action.increaseViewHeight"), { silent = tru
 map("n", "<C-w>-", action("workbench.action.decreaseViewHeight"), { silent = true })
 map("n", "<C-w><", action("workbench.action.decreaseViewWidth"), { silent = true })
 map("n", "<C-w>>", action("workbench.action.increaseViewWidth"), { silent = true })
+
+-- Use the same chords as window.lua and terminal.lua, operating on VS Code UI.
+local directions = {
+	i = { "Above", "increaseViewHeight" },
+	e = { "Below", "decreaseViewHeight" },
+	n = { "Left", "decreaseViewWidth" },
+	o = { "Right", "increaseViewWidth" },
+}
+local editor_modes = { "n", "x", "i" }
+local prefix = "<C-S-M-w>"
+for key, commands in pairs(directions) do
+	local side, resize = unpack(commands)
+	local focus = action("workbench.action.focus" .. side .. "Group")
+	map("n", "<leader>w" .. key, focus, { silent = true, desc = "Focus group " .. side })
+	map(editor_modes, prefix .. "j" .. key, focus, { silent = true })
+	map(editor_modes, prefix .. "m" .. key, action("workbench.action.moveEditorTo" .. side .. "Group"), { silent = true })
+	map(editor_modes, prefix .. "r" .. key, action("workbench.action." .. resize), { silent = true })
+end
+map(editor_modes, prefix .. "c", action("workbench.action.closeActiveEditor"), { silent = true })
+map(editor_modes, prefix .. "q", action("workbench.action.closeAllEditors"), { silent = true })
+map(editor_modes, "<C-S-M-s>", action("workbench.action.files.save"), { silent = true })
+map(editor_modes, "<C-\\>", action("workbench.action.terminal.toggleTerminal"), { silent = true })
+
+-- The standalone Telescope and LSP plugins aren't loaded in the embedded host.
+local features = {
+	{ "<leader><leader>", "workbench.action.quickOpen" },
+	{ "<leader>e", "workbench.action.quickOpen" },
+	{ ",a", "workbench.action.showAllEditors" },
+	{ "<leader>;", "workbench.action.showCommands" },
+	{ "<leader>/", "workbench.action.findInFiles" },
+	{ "<leader>b", "editor.action.revealDefinition" },
+	{ "<leader>l", "editor.action.referenceSearch.trigger" },
+	{ "<leader>I", "editor.action.goToImplementation" },
+	{ "<leader>m", "editor.action.goToTypeDefinition" },
+	{ "<leader>u", "workbench.action.showAllSymbols" },
+	{ "gd", "editor.action.revealDefinition" },
+	{ "gD", "editor.action.revealDeclaration" },
+	{ "grr", "editor.action.referenceSearch.trigger" },
+	{ "gri", "editor.action.goToImplementation" },
+	{ "gy", "editor.action.goToTypeDefinition" },
+	{ "K", "editor.action.showHover" },
+	{ "<leader>d", "editor.action.showHover" },
+	{ "[d", "editor.action.marker.prev" },
+	{ "]d", "editor.action.marker.next" },
+	{ "<leader><Tab>", "editor.action.triggerSuggest" },
+	{ "<leader>f", "editor.action.formatDocument" },
+	{ "<leader>i", "editor.action.quickFix" },
+	{ "<leader>k", "editor.action.triggerParameterHints" },
+	{ "<leader>o", "editor.action.organizeImports" },
+}
+for _, feature in ipairs(features) do
+	map("n", feature[1], action(feature[2]), { silent = true })
+end
+map(editor_modes, "<C-s>", action("editor.action.triggerParameterHints"), { silent = true })
+map({ "n", "x" }, "<leader>a", action("editor.action.quickFix"), { silent = true })
+map({ "n", "x" }, "<C-CR>", action("editor.action.quickFix"), { silent = true })

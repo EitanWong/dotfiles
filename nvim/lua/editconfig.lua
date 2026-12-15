@@ -15,8 +15,12 @@ local function apply(bufnr, config)
 		trim_trailing_whitespace = "true",
 	}
 
-	-- YAML
-	if path:find("%.ya?ml$") then
+	if vim.bo[bufnr].filetype == "python" then
+		default.indent_style = "space"
+		default.indent_size = 4
+		default.tab_width = nil -- Let EditorConfig derive tabstop from indent_size.
+		default.max_line_length = 88
+	elseif path:find("%.ya?ml$") then
 		default.indent_style = "space"
 	end
 

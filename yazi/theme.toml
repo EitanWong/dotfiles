@@ -1,3 +1,29 @@
-[flavor]
-dark  = "apple-dark"
-light = "apple-light"
+# Apple-inspired neutral surfaces. Blue is focus, other colors carry semantic state.
+[mgr]
+cwd = { fg = "blue", bold = true }
+hovered = { fg = "blue", reversed = true, bold = true }
+preview_hovered = { underline = true }
+find_keyword = { fg = "yellow", bold = true, italic = true }
+find_position = { fg = "magenta", bold = true, italic = true }
+marker_copied = { fg = "green" }
+marker_cut = { fg = "red" }
+marker_marked = { fg = "blue" }
+count_selected = { fg = "blue", reversed = true }
+[tabs]
+active = { fg = "blue", reversed = true, bold = true }
+inactive = { fg = "darkgray" }
+[status]
+perm_type = { fg = "blue" }
+perm_read = { fg = "green" }
+perm_write = { fg = "yellow" }
+perm_exec = { fg = "red" }
+progress_label = { fg = "reset", bold = true }
+progress_normal = { fg = "blue", reversed = true }
+progress_error = { fg = "red", reversed = true }
+[input]
+border = { fg = "blue" }
+title = { fg = "reset", bold = true }
+value = { fg = "reset" }
+[select]
+border = { fg = "blue" }
+title = { fg = "reset", bold = true }
