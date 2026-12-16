@@ -32,26 +32,26 @@ link_component() {
 install_markdown_tools() {
   os=$(uname -s 2>/dev/null || true)
   if command -v brew >/dev/null 2>&1; then
-    brew install glow mdcat
+    brew install glow mdcat chafa
   elif [ "$os" = Darwin ] && command -v port >/dev/null 2>&1; then
-    sudo port install glow mdcat
+    sudo port install glow mdcat chafa
   elif command -v pacman >/dev/null 2>&1; then
-    sudo pacman -S --needed glow mdcat
+    sudo pacman -S --needed glow mdcat chafa
   elif command -v xbps-install >/dev/null 2>&1; then
-    sudo xbps-install -y glow mdcat
+    sudo xbps-install -y glow mdcat chafa
   elif command -v zypper >/dev/null 2>&1; then
-    sudo zypper --non-interactive install glow mdcat
+    sudo zypper --non-interactive install glow mdcat chafa
   elif command -v apk >/dev/null 2>&1; then
-    sudo apk add glow mdcat
+    sudo apk add glow mdcat chafa
   elif command -v pkg >/dev/null 2>&1 && [ "$os" = FreeBSD ]; then
-    sudo pkg install -y glow mdcat
+    sudo pkg install -y glow mdcat chafa
   elif command -v apt-get >/dev/null 2>&1; then
     sudo apt-get update
     sudo apt-get install -y ca-certificates curl gnupg
     sudo install -d -m 0755 /etc/apt/keyrings
     curl -fsSL https://repo.charm.sh/apt/gpg.key | sudo gpg --dearmor --yes -o /etc/apt/keyrings/charm.gpg
     printf '%s\n' 'deb [signed-by=/etc/apt/keyrings/charm.gpg] https://repo.charm.sh/apt/ * *' | sudo tee /etc/apt/sources.list.d/charm.list >/dev/null
-    sudo apt-get install -y glow mdcat
+    sudo apt-get install -y glow mdcat chafa
   elif command -v dnf >/dev/null 2>&1; then
     sudo tee /etc/yum.repos.d/charm.repo >/dev/null <<'REPO'
 [charm]
@@ -61,9 +61,9 @@ enabled=1
 gpgcheck=1
 gpgkey=https://repo.charm.sh/yum/gpg.key
 REPO
-    sudo dnf install -y glow mdcat
+    sudo dnf install -y glow mdcat chafa
   elif command -v nix >/dev/null 2>&1; then
-    nix profile install nixpkgs#glow nixpkgs#mdcat
+    nix profile install nixpkgs#glow nixpkgs#mdcat nixpkgs#chafa
   else
     printf 'Cannot install Glow and mdcat automatically: install Homebrew, MacPorts, apt, dnf, pacman, zypper, apk, xbps, FreeBSD pkg, or Nix first.\n' >&2
     return 1
@@ -71,13 +71,15 @@ REPO
 
   command -v glow >/dev/null 2>&1 || { printf 'glow installation did not put glow on PATH\n' >&2; return 1; }
   command -v mdcat >/dev/null 2>&1 || { printf 'mdcat installation did not put mdcat on PATH\n' >&2; return 1; }
+  command -v chafa >/dev/null 2>&1 || { printf 'chafa installation did not put chafa on PATH\n' >&2; return 1; }
   glow --version >/dev/null
   mdcat --version >/dev/null
+  chafa --version >/dev/null
 }
 
 mkdir -p "$config_home"
 if command -v brew >/dev/null 2>&1; then
-  brew install atuin zsh-autocomplete
+  brew install atuin zsh-autocomplete aichat
 fi
 ysu="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/zsh-you-should-use"
 if [ ! -e "$ysu" ] && command -v git >/dev/null 2>&1; then
@@ -85,7 +87,7 @@ if [ ! -e "$ysu" ] && command -v git >/dev/null 2>&1; then
   git -C "$ysu" checkout --detach 5f3d129864ee4505043d88c3486224f1d75b692e
 fi
 
-for component in ghostty git gh lazygit nvim tmux yazi zsh; do
+for component in aichat ghostty git gh lazygit nvim tmux yazi zsh; do
   link_component "$component"
 done
 

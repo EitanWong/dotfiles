@@ -101,13 +101,13 @@ if [[ -z "${DOTFILES_CLIPBOARD_COPY:-}" ]]; then
 fi
 
 if command -v fd >/dev/null 2>&1; then
-  export FZF_DEFAULT_COMMAND="fd --type f --hidden --exclude .git"
-  export FZF_ALT_C_COMMAND="fd --type d --hidden --exclude .git"
+  export FZF_DEFAULT_COMMAND="fd --type f --hidden --exclude .git --exclude node_modules --exclude .venv --exclude .cache --exclude .next --exclude target --exclude dist --exclude __pycache__ --exclude .pytest_cache --exclude .terraform"
+  export FZF_ALT_C_COMMAND="fd --type d --hidden --exclude .git --exclude node_modules --exclude .venv --exclude .cache --exclude .next --exclude target --exclude dist --exclude __pycache__ --exclude .pytest_cache --exclude .terraform"
 elif command -v fdfind >/dev/null 2>&1; then
-  export FZF_DEFAULT_COMMAND="fdfind --type f --hidden --exclude .git"
-  export FZF_ALT_C_COMMAND="fdfind --type d --hidden --exclude .git"
+  export FZF_DEFAULT_COMMAND="fdfind --type f --hidden --exclude .git --exclude node_modules --exclude .venv --exclude .cache --exclude .next --exclude target --exclude dist --exclude __pycache__ --exclude .pytest_cache --exclude .terraform"
+  export FZF_ALT_C_COMMAND="fdfind --type d --hidden --exclude .git --exclude node_modules --exclude .venv --exclude .cache --exclude .next --exclude target --exclude dist --exclude __pycache__ --exclude .pytest_cache --exclude .terraform"
 elif command -v rg >/dev/null 2>&1; then
-  export FZF_DEFAULT_COMMAND="rg --files --hidden -g !.git"
+  export FZF_DEFAULT_COMMAND="rg --files --hidden -g !.git -g !node_modules -g !.venv -g !.cache -g !.next -g !target -g !dist -g !__pycache__ -g !.pytest_cache -g !.terraform"
 fi
 # FZF uses terminal ANSI slots so its picker follows Ghostty's appearance.
 export FZF_DEFAULT_OPTS="

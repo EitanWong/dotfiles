@@ -1,4 +1,5 @@
 local t = require("dotfiles_settings").t
+local ctrl_i_csi_u = "\27[105;5u"
 
 return {
 	-- Status
@@ -130,15 +131,15 @@ return {
 						-- https://github.com/nvim-telescope/telescope.nvim/blob/master/lua/telescope/mappings.lua#L133
 						i = {
 							["<C-n>"] = false, -- disable default keybinding
-							["<C-i>"] = actions.move_selection_previous,
 
 							-- Colemak insert mode (Telescope)
-							["<C-u>"] = actions.cycle_history_prev,  -- keep (Tab conflict with C-i)
+							["<C-u>"] = actions.cycle_history_prev,
 							["<C-e>"] = actions.move_selection_next,
 							["<C-p>"] = actions.move_selection_previous,
 							["<M-i>"] = actions.move_selection_previous,
 							["<M-e>"] = actions.move_selection_next,
 							["<Up>"] = actions.move_selection_previous,
+							[ctrl_i_csi_u] = actions.move_selection_previous,
 							["<Down>"] = actions.move_selection_next,
 							["<M-n>"] = { "<Left>", type = "command" },
 							["<M-o>"] = { "<Right>", type = "command" },
@@ -149,7 +150,6 @@ return {
 							["<C-q>"] = trouble.open,
 						},
 						n = {
-							["<C-i>"] = actions.move_selection_previous,
 							["k"] = function() vim.cmd.startinsert() end,
 							["<S-Tab>"] = false, -- disable default keybinding
 
@@ -160,13 +160,16 @@ return {
 							["e"] = actions.move_selection_next,
 							["I"] = function(prompt_bufnr) require("telescope.actions.set").shift_selection(prompt_bufnr, -5) end,
 							["E"] = function(prompt_bufnr) require("telescope.actions.set").shift_selection(prompt_bufnr, 5) end,
-							["<C-u>"] = actions.cycle_history_prev,  -- keep C-u (Tab conflict with C-i)
+							["<C-u>"] = actions.cycle_history_prev,
 							["<C-e>"] = actions.move_selection_next,
 							["<C-p>"] = actions.move_selection_previous,
 							["<M-i>"] = actions.move_selection_previous,
 							["<M-e>"] = actions.move_selection_next,
 							["<Up>"] = actions.move_selection_previous,
+							[ctrl_i_csi_u] = actions.move_selection_previous,
 							["<Down>"] = actions.move_selection_next,
+							["i"] = actions.move_selection_previous,
+							["e"] = actions.move_selection_next,
 							["<M-n>"] = { "<Left>", type = "command" },
 							["<M-o>"] = { "<Right>", type = "command" },
 							["<M-u>"] = actions.preview_scrolling_up,
@@ -205,7 +208,7 @@ return {
 			ui = {
 				keymaps = {
 					-- https://github.com/mason-org/mason.nvim/blob/main/lua/mason/settings.lua#L87
-					toggle_package_expand = "<Tab>",
+					toggle_package_expand = "<CR>",
 					install_package = "k",
 					update_all_packages = "K",
 					uninstall_package = "x",
@@ -261,6 +264,10 @@ return {
 			keys = {
 				i = "prev",
 				e = "next",
+				["<Up>"] = "prev",
+				[ctrl_i_csi_u] = "prev",
+				["<C-e>"] = "next",
+				["<Down>"] = "next",
 
 				["<Tab>"] = "jump",
 				["<CR>"] = "jump_close",

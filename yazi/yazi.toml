@@ -15,7 +15,7 @@ wrap       = "yes"
 max_width  = 600
 max_height = 600
 # Ghostty falls back to chafa for ANSI image previews inside tmux.
-image_filter = "lanczos3"
+image_filter = "triangle" # Faster resize filter; previews remain capped at 600x600.
 
 [opener]
 edit = [
@@ -42,8 +42,8 @@ prepend_rules = [
 ]
 
 [tasks]
-image_alloc = 268435456
-image_bound = [ 6000, 6000 ]
+image_alloc = 134217728
+image_bound = [ 4096, 4096 ]
 
 [plugin]
 prepend_previewers = [

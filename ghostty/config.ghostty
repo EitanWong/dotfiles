@@ -59,6 +59,8 @@ quick-terminal-autohide = true
 # Colemak navigation: n=left, e=down, i=up, o=right
 keybind = ctrl+a=text:\x01
 # Colemak directions, including native terminal menus.
+# Send Ctrl-i as the standard up-arrow sequence used by all picker plugins.
+keybind = ctrl+i=csi:A
 keybind = alt+n=csi:D
 keybind = alt+e=csi:B
 keybind = alt+i=csi:A

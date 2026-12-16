@@ -1,0 +1,10 @@
+model: magpie:lunflux-deepseek/deepseek-flash
+clients:
+  - type: openai-compatible
+    name: magpie
+    api_base: http://127.0.0.1:3425/v1
+    models:
+      - name: lunflux-deepseek/deepseek-flash
+        max_input_tokens: 32768
+        supports_reasoning: true
+        supports_function_calling: true

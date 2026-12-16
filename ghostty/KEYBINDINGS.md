@@ -5,6 +5,9 @@
 支持 blur 的 Linux 桌面使用窗口模糊。按 `Cmd-R`（macOS）或 `Super-R`
 （Linux/Windows）可立即重新加载配置。
 
+Ctrl-I 会发送标准上方向键，让终端内的补全、搜索和选择弹窗统一向上移动；
+Tab 保持各应用原本的操作。Neovim 中按 Space + 上方向键执行原生跳转前进。
+
 ## 窗口与标签页
 
 | 快捷键                  | 操作                         |

@@ -38,6 +38,9 @@ git/*
 !zsh/
 !zsh/**
 
+!aichat/
+!aichat/**
+
 # macOS and editor state
 **/.DS_Store
 *.tmp

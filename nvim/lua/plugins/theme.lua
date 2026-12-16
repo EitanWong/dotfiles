@@ -1,4 +1,5 @@
 local t = require("dotfiles_settings").t
+local ctrl_i_csi_u = "\27[105;5u"
 
 return {
   {
@@ -6,14 +7,27 @@ return {
     opts = {
       picker = {
         ui_select = true,
-        -- Ctrl-i and Tab are the same terminal keycode. Make the shared
-        -- selection action move upward consistently across picker windows.
         win = {
           input = {
             keys = {
-              ["<C-i>"] = { "list_up", mode = { "i", "n" } },
+              ["<Up>"] = { "list_up", mode = { "i", "n" } },
+              [ctrl_i_csi_u] = { "list_up", mode = { "i", "n" } },
+              ["<Down>"] = { "list_down", mode = { "i", "n" } },
+              ["<M-i>"] = { "list_up", mode = { "i", "n" } },
+              ["<M-e>"] = { "list_down", mode = { "i", "n" } },
+              ["<C-p>"] = { "history_back", mode = { "i", "n" } },
+              ["<C-n>"] = { "history_forward", mode = { "i", "n" } },
+              ["<C-e>"] = { "list_down", mode = { "i", "n" } },
             },
           },
+          list = { keys = {
+            ["<Up>"] = "list_up",
+            [ctrl_i_csi_u] = "list_up",
+            ["<Down>"] = "list_down",
+            ["i"] = "list_up",
+            ["e"] = "list_down",
+            ["<C-e>"] = "list_down",
+          } },
         },
       },
       indent = { enabled = true, animate = { enabled = false }, scope = { enabled = true } },

@@ -70,6 +70,7 @@ function M.open()
     end)
   end
   local rows = {
+    { t("AI service", "AI 服务"), "CodeCompanion", function() require("magpie_ai").open() end },
     { t("Language", "界面语言"), (prefs.language == "zh-CN" and "简体中文") or (prefs.language == "en" and "English") or (t("Follow system", "跟随系统") .. " (" .. t("English", "简体中文") .. ")"), function()
       choose("language", t("Interface language", "界面语言"), {
         { "auto", t("Follow system", "跟随系统") }, { "en", "English" }, { "zh-CN", "简体中文" },

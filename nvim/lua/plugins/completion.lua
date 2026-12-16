@@ -1,4 +1,5 @@
 local t = require("dotfiles_settings").t
+local ctrl_i_csi_u = "\27[105;5u"
 
 local icons = {
 	Keyword = "󰌋",
@@ -83,19 +84,19 @@ return {
 				experimental = { ghost_text = { hl_group = "CmpGhostText" } },
 				mapping = {
 					["<C-Space>"] = cmp.mapping.complete(),
+					[ctrl_i_csi_u] = step(cmp.select_prev_item),
 					["<Tab>"] = cmp.mapping(function(fallback)
-						local snippets = require("luasnip")
 						if cmp.visible() then
-							cmp.select_next_item()
-						elseif snippets.expand_or_locally_jumpable() then
+							cmp.select_prev_item({ behavior = cmp.SelectBehavior.Select })
+							return
+						end
+						local snippets = require("luasnip")
+						if snippets.expand_or_locally_jumpable() then
 							snippets.expand_or_jump()
 						else
 							fallback()
 						end
 					end, { "i", "s" }),
-					-- Ctrl-i and Tab share one terminal keycode. Register this after
-					-- the Tab fallback so the shared key always moves upward.
-					["<C-i>"] = cmp.mapping.select_prev_item({ behavior = cmp.SelectBehavior.Select }),
 					["<S-Tab>"] = cmp.mapping(function(fallback)
 						local snippets = require("luasnip")
 						if cmp.visible() then
@@ -185,6 +186,8 @@ return {
 			})
 
 			local mapping = {
+				[ctrl_i_csi_u] = step(cmp.select_prev_item),
+				["<C-e>"] = step(cmp.select_next_item),
 				["<M-i>"] = step(cmp.select_prev_item),
 				["<M-e>"] = step(cmp.select_next_item),
 				["<Up>"] = step(cmp.select_prev_item),
@@ -316,7 +319,6 @@ return {
 				["Remove Region"] = "Q",
 
 				-- Insert mode
-				["A"] = "<C-i>",
 				["i"] = "k",
 				["I"] = "<C-n>",
 				["o"] = "m",

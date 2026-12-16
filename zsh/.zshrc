@@ -1,7 +1,10 @@
 # Attach before loading interactive plugins twice.
 [[ -r "$ZDOTDIR/workspace.zsh" ]] && source "$ZDOTDIR/workspace.zsh"
 # Startup must also work on a clean host, without plugin state directories.
-mkdir -p "$ZSHAREDIR" "$XDG_STATE_HOME/zsh" "$XDG_STATE_HOME/less" "$XDG_CACHE_HOME/zsh"
+for __dir in "$ZSHAREDIR" "$XDG_STATE_HOME/zsh" "$XDG_STATE_HOME/less" "$XDG_CACHE_HOME/zsh"; do
+  [[ -d "$__dir" ]] || mkdir -p "$__dir"
+done
+unset __dir
 if [[ ! -e "$HISTFILE" && -f "$ZDOTDIR/.history" ]]; then
   cp -p -- "$ZDOTDIR/.history" "$HISTFILE"
 fi
@@ -37,13 +40,22 @@ setopt EXTENDED_HISTORY
 # ==================================================
 # PATH
 # ==================================================
-# Prefer Homebrew when it exists, regardless of its installation prefix.
-if command -v brew >/dev/null 2>&1; then
-  __ZSH_BREW_BIN="$(brew --prefix 2>/dev/null)/bin"
-  __ZSH_BREW_SBIN="$(brew --prefix 2>/dev/null)/sbin"
-  [[ -d "$__ZSH_BREW_BIN" ]] && path=("$__ZSH_BREW_BIN" $path)
-  [[ -d "$__ZSH_BREW_SBIN" ]] && path=("$__ZSH_BREW_SBIN" $path)
-  unset __ZSH_BREW_BIN __ZSH_BREW_SBIN
+# Resolve Homebrew once, avoiding three `brew --prefix` subprocesses per shell.
+typeset -g BREW_PREFIX="${HOMEBREW_PREFIX:-}"
+if [[ -z "$BREW_PREFIX" ]]; then
+  if [[ -x /opt/homebrew/bin/brew ]]; then
+    BREW_PREFIX=/opt/homebrew
+  elif [[ -x /usr/local/bin/brew ]]; then
+    BREW_PREFIX=/usr/local
+  elif [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
+    BREW_PREFIX=/home/linuxbrew/.linuxbrew
+  elif command -v brew >/dev/null 2>&1; then
+    BREW_PREFIX="$(brew --prefix 2>/dev/null)"
+  fi
+fi
+if [[ -n "$BREW_PREFIX" ]]; then
+  [[ -d "$BREW_PREFIX/bin" ]] && path=("$BREW_PREFIX/bin" $path)
+  [[ -d "$BREW_PREFIX/sbin" ]] && path=("$BREW_PREFIX/sbin" $path)
 fi
 
 path=("$HOME/.local/bin" "$PNPM_HOME" "$HOME/go/bin" "$HOME/.cargo/bin" $path)
@@ -57,22 +69,6 @@ export PATH
 # ==================================================
 # Internal helpers
 # ==================================================
-
-# Detect a usable Homebrew prefix without assuming a macOS architecture.
-__detect_brew_prefix() {
-  if [[ -n "${__ZSH_BREW_PREFIX:-}" ]]; then
-    print -r -- "$__ZSH_BREW_PREFIX"
-    return 0
-  fi
-
-  if command -v brew >/dev/null 2>&1; then
-    __ZSH_BREW_PREFIX="$(brew --prefix 2>/dev/null)"
-  else
-    __ZSH_BREW_PREFIX=""
-  fi
-
-  print -r -- "$__ZSH_BREW_PREFIX"
-}
 
 # Return first existing file from candidates.
 __first_existing_file() {
@@ -119,9 +115,6 @@ __prepend_fpath_first() {
 # ==================================================
 # Common locations
 # ==================================================
-typeset -g BREW_PREFIX
-BREW_PREFIX="$(__detect_brew_prefix)"
-
 if [[ -n "$BREW_PREFIX" && -d "$BREW_PREFIX/opt/llvm/bin" ]]; then
   path=("$BREW_PREFIX/opt/llvm/bin" $path)
   typeset -U path PATH
@@ -161,29 +154,33 @@ if [[ ${DOTFILES_COMPLETION:-live} == live && -o zle && -t 0 && $TERM != dumb &&
   source "$ZSH_PLUGIN_ROOT_BREW/zsh-autocomplete/zsh-autocomplete.plugin.zsh" && _dots_live=1
 fi
 (( _dots_live )) || compinit -d "$ZSH_COMPDUMP"
-zle -N edit-command-line
+if [[ -o zle && -t 0 && $TERM != dumb ]]; then
+  zle -N edit-command-line
+fi
 
 # fzf:
 # Official modern integration is `source <(fzf --zsh)` when fzf exists.
 # Fallback to static scripts if command is unavailable but files exist.
-if (( _dots_live )); then
-  : # autocomplete owns Tab and menu navigation
-elif command -v fzf >/dev/null 2>&1; then
-  source <(fzf --zsh)
-else
-  [[ $- == *i* ]] && __source_first "fzf completion" \
-    "$ZSH_PLUGIN_ROOT_BREW/fzf/shell/completion.zsh" \
-    "$ZSH_PLUGIN_ROOT_BREW/fzf/completion.zsh" \
-    "$ZSH_PLUGIN_ROOT_XDG/fzf/completion.zsh"
+if [[ -o zle && -t 0 && $TERM != dumb ]]; then
+  if (( _dots_live )); then
+    : # autocomplete owns Tab and menu navigation
+  elif command -v fzf >/dev/null 2>&1; then
+    source <(fzf --zsh)
+  else
+    __source_first "fzf completion" \
+      "$ZSH_PLUGIN_ROOT_BREW/fzf/shell/completion.zsh" \
+      "$ZSH_PLUGIN_ROOT_BREW/fzf/completion.zsh" \
+      "$ZSH_PLUGIN_ROOT_XDG/fzf/completion.zsh"
 
-  __source_first "fzf key-bindings" \
-    "$ZSH_PLUGIN_ROOT_BREW/fzf/shell/key-bindings.zsh" \
-    "$ZSH_PLUGIN_ROOT_BREW/fzf/key-bindings.zsh" \
-    "$ZSH_PLUGIN_ROOT_XDG/fzf/key-bindings.zsh"
+    __source_first "fzf key-bindings" \
+      "$ZSH_PLUGIN_ROOT_BREW/fzf/shell/key-bindings.zsh" \
+      "$ZSH_PLUGIN_ROOT_BREW/fzf/key-bindings.zsh" \
+      "$ZSH_PLUGIN_ROOT_XDG/fzf/key-bindings.zsh"
+  fi
 fi
 
 # fzf-tab must follow compinit/fzf, before plugins that wrap ZLE widgets.
-if (( ! _dots_live )) && command -v fzf >/dev/null 2>&1; then
+if [[ -o zle && -t 0 && $TERM != dumb ]] && (( ! _dots_live )) && command -v fzf >/dev/null 2>&1; then
   __source_first "fzf-tab" \
     "$ZSH_PLUGIN_ROOT_BREW/fzf-tab/fzf-tab.zsh" \
     "$ZSH_PLUGIN_ROOT_XDG/fzf-tab/fzf-tab.plugin.zsh"
@@ -307,12 +304,14 @@ fi
 # ==================================================
 # Tool init
 # ==================================================
-if command -v starship >/dev/null 2>&1; then
-  eval "$(starship init zsh)"
-fi
+if [[ -o zle && -t 0 && $TERM != dumb ]]; then
+  if command -v starship >/dev/null 2>&1; then
+    eval "$(starship init zsh)"
+  fi
 
-if command -v zoxide >/dev/null 2>&1; then
-  eval "$(zoxide init zsh)"
+  if command -v zoxide >/dev/null 2>&1; then
+    eval "$(zoxide init zsh)"
+  fi
 fi
 
 # syntax highlighting should be loaded near the end
@@ -343,7 +342,6 @@ unset BREW_PREFIX
 unset ZSH_PLUGIN_ROOT_XDG
 unset ZSH_PLUGIN_ROOT_BREW
 
-unfunction __detect_brew_prefix
 unfunction __first_existing_file
 unfunction __first_existing_dir
 unfunction __source_first

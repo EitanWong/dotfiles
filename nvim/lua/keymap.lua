@@ -10,6 +10,12 @@
 vim.g.mapleader = " "
 vim.g.maplocalleader = ","
 vim.keymap.set("", "<Space>", "<Nop>")
+-- Ghostty maps Ctrl-I to Up for consistent picker navigation. Keep Vim's
+-- native jump-forward action available as Space + Up.
+vim.keymap.set("n", "<leader><Up>", function()
+  local ctrl_i = vim.api.nvim_eval([=["\<*C-I>"]=])
+  vim.api.nvim_feedkeys(ctrl_i, "n", false)
+end, { desc = "Jump forward in location history" })
 
 -- special keys
 vim.keymap.set({ "n", "v" }, ";", ":")

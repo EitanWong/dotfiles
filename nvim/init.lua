@@ -1,5 +1,6 @@
 require("core")
 require("keymap")
+require("list_navigation").setup()
 
 if vim.g.vscode then
 	-- Reduce command-line/status noise when Neovim is embedded in VS Code.

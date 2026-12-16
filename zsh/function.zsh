@@ -61,16 +61,67 @@ extract() {
   esac
 }
 
+# Open-source AI CLI; invoked only on demand so shell startup stays fast.
+ai() {
+  command -v aichat >/dev/null 2>&1 || {
+    print -u2 -- 'AIChat is not installed. On macOS, run: brew install aichat'
+    return 127
+  }
+  command aichat "$@"
+}
+
+# Ask for a command suggestion; this prints a proposal and never runs it.
+ai-cmd() {
+  (( $# )) || { print -u2 -- 'Usage: ai-cmd DESCRIBE WHAT YOU WANT TO DO'; return 2; }
+  ai --model magpie:lunflux-deepseek/deepseek-flash --prompt 'You are a cautious zsh helper. Suggest one safe command for the request. Explain briefly. Never execute commands or claim you ran them.' -- "$*"
+}
+
+ai-explain() {
+  (( $# )) || { print -u2 -- 'Usage: ai-explain COMMAND'; return 2; }
+  ai --model magpie:lunflux-deepseek/deepseek-flash --prompt 'Explain this shell command in plain language. Do not run it.' -- "$*"
+}
+
 alias rl="echo '' > ${XDG_STATE_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/yazi}/yazi.log; tail -F ${XDG_STATE_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/yazi}/yazi.log"
 typeset -g YAZI_SOURCE_DIR="${YAZI_SOURCE_DIR:-$HOME/Desktop/yazi}"
 if [[ -x "$YAZI_SOURCE_DIR/target/debug/yazi" ]]; then
-  alias rr="$YAZI_SOURCE_DIR/target/debug/yazi --clear-cache"
+  function rr() { DOTFILES_YAZI_BIN="$YAZI_SOURCE_DIR/target/debug/yazi" __dotfiles_yazi_run --clear-cache "$@"; }
 fi
+
+# xterm.js-based Tern terminals falsely advertise Kitty shared-memory images.
+# Force Yazi's Chafa fallback there; native terminals keep automatic detection.
+__dotfiles_yazi_run() {
+  emulate -L zsh
+  local backend="${DOTFILES_YAZI_IMAGE_BACKEND:-auto}"
+  local term_program="${TERM_PROGRAM:l}"
+  local yazi_bin="${DOTFILES_YAZI_BIN:-yazi}"
+  local force_chafa=0
+
+  case $backend in
+    auto)
+      case $term_program in
+        tern|xterm.js|xtermjs) force_chafa=1 ;;
+      esac
+      ;;
+    chafa) force_chafa=1 ;;
+    native) force_chafa=0 ;;
+    *) print -u2 -- 'DOTFILES_YAZI_IMAGE_BACKEND must be auto, chafa, or native'; return 2 ;;
+  esac
+
+  if (( force_chafa )); then
+    command -v chafa >/dev/null 2>&1 || { print -u2 -- 'Chafa is required for safe image previews in this terminal. Install it with: brew install chafa'; return 127; }
+    command env TERM=xterm-256color TERM_PROGRAM=Apple_Terminal \
+      XDG_SESSION_TYPE= DISPLAY= WAYLAND_DISPLAY= "$yazi_bin" "$@"
+  else
+    command "$yazi_bin" "$@"
+  fi
+}
+
+function yazi() { __dotfiles_yazi_run "$@"; }
 
 function y() {
   local tmp cwd result
   tmp="$(mktemp -t yazi-cwd.XXXXXX)" || return
-  command yazi "$@" --cwd-file="$tmp"
+  __dotfiles_yazi_run "$@" --cwd-file="$tmp"
   result=$?
   cwd="$(cat -- "$tmp")"
   rm -f -- "$tmp"

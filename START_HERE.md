@@ -3,7 +3,7 @@
 tmux 切窗口：Ctrl-A 后按 Ctrl-H / Ctrl-L。原来的 Alt+n/o 在前缀后改为切分屏。
 
 方向：n ←、e ↓、i ↑、o →。能输入文字时按 Option/Alt 加这四个字母，单按仍打字。Ghostty 直接发送方向键，会占用这四个 Option 组合。
-tmux 切分屏：Ctrl-A 后按方向字母；Neovim 切分屏：Ctrl-W 后按方向字母。Telescope 和代码补全用 Alt+i/e 选上/下项；Alt+u/d 滚动预览。Yazi 补全也可用 Ctrl-P 上移，避免 Ctrl-I 与 Tab 冲突。
+tmux 切分屏：Ctrl-A 后按方向字母；Neovim 切分屏：Ctrl-W 后按方向字母。Ghostty 中 Ctrl-I 会发送上方向键，用于终端内选择器；Tab 保留原操作。Neovim 按 Space + 上方向键执行跳转前进。
 原生菜单、Atuin 和 LazyGit 优先用 Ghostty 的 Option 组合。其他终端若不支持，请将这四组按键依次映射为左、下、上、右方向键。纯纵向列表不把左右当确认或取消。
 
 本地交互 Zsh 默认进入 tmux。首次打开创建 main；再开终端会共享窗口列表，独立选中新窗口。关闭标签只断开客户端，exit 会结束当前 Shell。

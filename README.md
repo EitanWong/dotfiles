@@ -46,6 +46,10 @@ The same Colemak direction logic is used across Neovim, tmux, Yazi, fzf, Zsh, an
 
 Neovim、tmux、Yazi、fzf、Zsh 和 LazyGit 使用同一套 Colemak 逻辑。
 
+In Ghostty, Ctrl-i sends Up for consistent navigation across terminal pickers. Tab keeps its usual action. In Neovim, use Space + Up for jump-forward history.
+
+Ghostty 会把 Ctrl-i 转成上方向键，统一用于终端选择器；Tab 保留原有操作。Neovim 按 Space + 上方向键执行跳转前进。
+
 | Key | Direction |
 | --- | --- |
 | `n` | left / 左 |
