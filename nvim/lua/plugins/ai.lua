@@ -66,7 +66,7 @@ return {
 			{ "<leader>AT", "<cmd>CodeCompanionChat Toggle<cr>", mode = { "n", "x" }, desc = t("Resume AI chat", "继续 AI 对话") },
 			{ "<leader>AH", ask_neovim_guide, mode = "n", desc = "Ask AI how to use Neovim" },
 			{ "<leader>?", ask_neovim_guide, mode = "n", desc = t("Ask AI how to use Neovim", "问 AI 怎么操作") },
-			{ "<leader>AE", ":'<,'>CodeCompanion /explain<cr>", mode = "x", desc = t("AI explain selection", "AI 解释选区") },
+			{ "<leader>AE", "<cmd>'<,'>CodeCompanion /explain<cr>", mode = "x", desc = t("AI explain selection", "AI 解释选区") },
 			{ "<leader>AF", ":<C-u>'<,'>CodeCompanion Fix the selected code. Preserve existing behavior and project conventions; make the smallest safe change.<cr>", mode = "x", desc = t("AI fix selection and review diff", "AI 修复选区并审阅差异") },
 			{ "<leader>AI", "<cmd>CodeCompanionChat<cr>", mode = "n", desc = t("AI ask / implement", "询问 AI 或实现功能") },
 			{ "<leader>AI", ":<C-u>'<,'>CodeCompanion ", mode = "x", desc = t("AI implement selected code", "用 AI 实现选区功能") },
