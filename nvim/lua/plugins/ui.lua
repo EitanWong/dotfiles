@@ -11,11 +11,11 @@ return {
 				-- Re-evaluate the palette whenever `background` changes.
 				theme = "catppuccin",
 				component_separators = "·",
-				section_separators = "",
+				section_separators = { left = "", right = "" },
 				globalstatus = true,
 			},
 			sections = {
-				lualine_a = { { "mode", right_padding = 1 } },
+				lualine_a = { { "mode", separator = { left = "" }, right_padding = 1 } },
 				lualine_b = { "branch", "diff", "diagnostics" },
 				lualine_c = { { "filename", path = 1, symbols = { modified = "●", readonly = "RO" } } },
 				lualine_x = {
@@ -36,11 +36,73 @@ return {
 							end
 							return loc
 						end,
+						separator = { right = "" },
 						left_padding = 2,
 					},
 				},
 			},
 			extensions = { "neo-tree" },
+		},
+	},
+
+	-- Command line, messages, and input prompts
+	{
+		"folke/noice.nvim",
+		event = "VeryLazy",
+		dependencies = {
+			{ "MunifTanjim/nui.nvim", lazy = true },
+			{ "rcarriga/nvim-notify", lazy = true, opts = { background_colour = "#000000" } },
+		},
+		opts = {
+			lsp = {
+				override = {
+					["vim.lsp.util.convert_input_to_markdown_lines"] = true,
+					["vim.lsp.util.stylize_markdown"] = true,
+					["cmp.entry.get_documentation"] = true,
+				},
+			},
+			presets = {
+				bottom_search = true,
+				command_palette = true,
+				long_message_to_split = true,
+				inc_rename = true,
+				lsp_doc_border = true,
+			},
+			views = { mini = { win_options = { winblend = 0 } } },
+		},
+	},
+
+	-- Intuitive confirm/close keys for vim.ui.input and vim.ui.select
+	{
+		"stevearc/dressing.nvim",
+		lazy = true,
+		init = function()
+			vim.ui.select = function(...)
+				require("lazy").load({ plugins = { "dressing.nvim" } })
+				return vim.ui.select(...)
+			end
+			vim.ui.input = function(...)
+				require("lazy").load({ plugins = { "dressing.nvim" } })
+				return vim.ui.input(...)
+			end
+		end,
+		opts = {
+			input = {
+				start_mode = "insert",
+				win_options = { winblend = 0 },
+				mappings = {
+					n = { ["<Esc>"] = "Close", ["<CR>"] = "Confirm" },
+					i = {
+						["<CR>"] = "Confirm", -- Accept / execute
+						["<Esc>"] = "Close", -- Cancel / close
+						["<C-p>"] = "HistoryPrev", -- Familiar previous-history key
+						["<C-n>"] = "HistoryNext", -- Familiar next-history key
+						["<C-u>"] = "HistoryPrev", -- Keep existing compatibility keys
+						["<C-e>"] = "HistoryNext",
+					},
+				},
+			},
+			select = { backend = "telescope" },
 		},
 	},
 

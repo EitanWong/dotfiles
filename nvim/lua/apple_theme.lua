@@ -11,8 +11,17 @@ function M.setup()
     flavour = "auto",
     background = { light = "latte", dark = "mocha" },
     transparent_background = vim.env.DOTFILES_OPAQUE ~= "1",
+    float = { transparent = true, solid = true },
     term_colors = true,
     auto_integrations = true,
+    lsp_styles = {
+      underlines = {
+        errors = { "undercurl" },
+        hints = { "undercurl" },
+        warnings = { "undercurl" },
+        information = { "undercurl" },
+      },
+    },
     color_overrides = {
       mocha = {
         base = "#161617", mantle = "#1c1c1e", crust = "#111112",
@@ -31,6 +40,8 @@ function M.setup()
     },
     custom_highlights = function(c)
       return {
+        ["@module"] = { fg = c.mauve, italic = true },
+        ["@type.builtin"] = { fg = c.peach, italic = true },
         FloatBorder = { fg = c.blue, bg = c.mantle },
         NormalFloat = { fg = c.text, bg = c.mantle },
         CursorLineNr = { fg = c.blue, bold = true },
