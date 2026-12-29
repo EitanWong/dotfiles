@@ -1,14 +1,15 @@
 gui:
   sidePanelWidth: 0.2
   expandFocusedSidePanel: true
-  language: en
-  mouseEvents: false
+  language: auto
+  mouseEvents: true
   nerdFontsVersion: "3"
   border: rounded
   scrollHeight: 2
   scrollOffMargin: 2
   showRandomTip: false
   showCommandLog: false
+  showBottomLine: true
   showPanelJumps: false
   animateExplosion: false
   theme:
@@ -16,7 +17,7 @@ gui:
       - blue
       - bold
     inactiveBorderColor:
-      - black
+      - default
     searchingActiveBorderColor:
       - blue
       - bold
@@ -45,8 +46,9 @@ notARepository: quit
 promptToReturnFromSubprocess: false
 keybinding:
   universal:
+    optionMenu: ["?", "<alt-h>"]
     prevItem-alt: i
-    nextItem-alt: e
+    nextItem-alt: ["e", "<c-e>"]
     prevBlock-alt: n
     nextBlock-alt: o
     nextBlock-alt2: <disabled>
@@ -75,8 +77,8 @@ keybinding:
     setUpstream: <c-s>
   commits:
     openInBrowser: <c-o>
-    moveUpCommit: <c-u>
-    moveDownCommit: <c-e>
+    moveUpCommit: ["<c-u>", "<ctrl+k>", "<alt-up>"]
+    moveDownCommit: ["<ctrl+j>", "<alt-down>"]
     startInteractiveRebase: <c-b>
   main:
     editSelectHunk: <disabled>

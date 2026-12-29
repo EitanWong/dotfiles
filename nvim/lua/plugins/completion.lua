@@ -297,7 +297,7 @@ return {
 		keys = {
 			{ "<C-k>", nil, mode = { "n", "v" } },
 			{ "<C-m>", nil, mode = { "n", "v" } },
-			{ "<leader>A", nil, desc = "Select all matches" },
+			{ "<leader>V", nil, desc = "Select all matches" },
 			{
 				"<leader>C",
 				[[:VMSearch ^\s*\zs#.*$<CR>]],
@@ -312,7 +312,7 @@ return {
 				["Find Under"] = "<C-k>",
 				["Find Subword Under"] = "<C-k>",
 				["Add Cursor Down"] = "<C-m>",
-				["Select All"] = "<leader>A",
+				["Select All"] = "<leader>V",
 				["Goto Next"] = "-",
 				["Goto Prev"] = "=",
 				["Skip Region"] = "q",

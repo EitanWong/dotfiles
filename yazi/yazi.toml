@@ -14,7 +14,6 @@ scrolloff      = 6
 wrap       = "yes"
 max_width  = 600
 max_height = 600
-# Ghostty falls back to chafa for ANSI image previews inside tmux.
 image_filter = "triangle" # Faster resize filter; previews remain capped at 600x600.
 
 [opener]

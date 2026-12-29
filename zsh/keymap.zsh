@@ -130,6 +130,16 @@ bindkey -M vicmd "fb" vi-match-bracket
 # =====================================================================
 # Insert mode
 # =====================================================================
+# Home/End in normal and application cursor mode (Ghostty, Orca, Herdr).
+() {
+  local map
+  for map in viins emacs; do
+    bindkey -M "$map" '^[[H' beginning-of-line
+    bindkey -M "$map" '^[OH' beginning-of-line
+    bindkey -M "$map" '^[[F' end-of-line
+    bindkey -M "$map" '^[OF' end-of-line
+  done
+}
 bindkey -M viins "^?"        backward-delete-char  # Backspace
 bindkey -M viins "^W"        backward-delete-word
 bindkey -M viins "^[[105;5u" history-substring-search-up

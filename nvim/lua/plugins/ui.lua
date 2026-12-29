@@ -9,7 +9,7 @@ return {
 		opts = {
 			options = {
 				-- Re-evaluate the palette whenever `background` changes.
-				theme = "catppuccin",
+				theme = "auto",
 				component_separators = "·",
 				section_separators = { left = "", right = "" },
 				globalstatus = true,
@@ -19,6 +19,8 @@ return {
 				lualine_b = { "branch", "diff", "diagnostics" },
 				lualine_c = { { "filename", path = 1, symbols = { modified = "●", readonly = "RO" } } },
 				lualine_x = {
+					{ function() return t("Space · Keys", "Space · 操作") end,
+					  cond = function() return vim.o.columns >= 88 and vim.fn.mode() == "n" end },
 					{ function()
 						local py = require("python_env").resolve()
 						return vim.fn.fnamemodify(py, ":~")

@@ -4,7 +4,9 @@
 [mgr]
 
 prepend_keymap = [
+	{ on = "<A-h>", run = "help", desc = "Show shortcuts" },
 	{ on = "<A-n>", run = "leave" },
+	{ on = "<C-e>", run = "arrow next" },
 	{ on = "<A-e>", run = "arrow next" },
 	{ on = "<A-i>", run = "arrow prev" },
 	{ on = "<A-o>", run = "plugin smart-enter" },
@@ -57,6 +59,7 @@ prepend_keymap = [
 [tasks]
 
 prepend_keymap = [
+	{ on = "<C-e>", run = "arrow next" },
 	{ on = "<A-e>", run = "arrow next" },
 	{ on = "<A-i>", run = "arrow prev" },
 	{ on = "i", run = "arrow prev" },       # ↑ 上个任务
@@ -67,6 +70,7 @@ prepend_keymap = [
 
 prepend_keymap = [
 	{ on = "<A-n>", run = "swipe prev" },
+	{ on = "<C-e>", run = "arrow next" },
 	{ on = "<A-e>", run = "arrow next" },
 	{ on = "<A-i>", run = "arrow prev" },
 	{ on = "<A-o>", run = "swipe next" },
@@ -81,6 +85,7 @@ prepend_keymap = [
 [pick]
 
 prepend_keymap = [
+	{ on = "<C-e>", run = "arrow next" },
 	{ on = "<A-e>", run = "arrow next" },
 	{ on = "<A-i>", run = "arrow prev" },
 	{ on = "i", run = "arrow prev" },
@@ -119,6 +124,7 @@ prepend_keymap = [
 [confirm]
 
 prepend_keymap = [
+	{ on = "<C-e>", run = "arrow next" },
 	{ on = "<A-e>", run = "arrow next" },
 	{ on = "<A-i>", run = "arrow prev" },
 	{ on = "i", run = "arrow prev" },
@@ -128,15 +134,17 @@ prepend_keymap = [
 [cmp]
 
 prepend_keymap = [
+	{ on = "<C-e>", run = "arrow next" },
 	{ on = "<A-e>", run = "arrow next" },
 	{ on = "<A-i>", run = "arrow prev" },
 	{ on = "<C-p>", run = "arrow prev", desc = "Previous completion" },
-	{ on = "<C-e>", run = "arrow next", desc = "Next completion" },
 ]
 
 [help]
 
 prepend_keymap = [
+	{ on = "<A-h>", run = "close", desc = "Close shortcuts" },
+	{ on = "<C-e>", run = "arrow next" },
 	{ on = "<A-e>", run = "arrow next" },
 	{ on = "<A-i>", run = "arrow prev" },
 	# Navigation

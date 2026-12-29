@@ -18,6 +18,8 @@ background-opacity = 0.94
 background-opacity-cells = false
 background-blur = true
 custom-shader = shaders/liquid-glass.glsl
+# The shader is static. Redraw only on terminal updates.
+custom-shader-animation = false
 
 # Layout and focus
 window-padding-x = 16
@@ -53,14 +55,16 @@ confirm-close-surface = true
 quick-terminal-position = top
 quick-terminal-size = 42%
 quick-terminal-screen = main
-quick-terminal-animation-duration = 0.18
+quick-terminal-animation-duration = 0.15
 quick-terminal-autohide = true
 
 # Colemak navigation: n=left, e=down, i=up, o=right
-keybind = ctrl+a=text:\x01
-# Colemak directions, including native terminal menus.
-# Send Ctrl-i as the standard up-arrow sequence used by all picker plugins.
+# Translate both list keys before Tab and Ctrl-I collapse to the same byte.
+# Ctrl-A is the shared prefix. Cmd+Left/Right still reach Home/End.
+keybind = super+arrow_left=csi:H
+keybind = super+arrow_right=csi:F
 keybind = ctrl+i=csi:A
+keybind = ctrl+e=csi:B
 keybind = alt+n=csi:D
 keybind = alt+e=csi:B
 keybind = alt+i=csi:A
@@ -89,6 +93,10 @@ keybind = super+shift+t=text:\x01h
 keybind = super+w=close_surface
 keybind = super+alt+w=close_tab:this
 keybind = super+r=reload_config
+# Send Meta chords even when macOS treats Option as a character modifier.
+keybind = alt+s=text:\x1bs
+keybind = alt+h=text:\x1bh
+keybind = super+slash=text:\x1bs
 keybind = super+shift+p=toggle_command_palette
 keybind = global:super+backquote=toggle_quick_terminal
 keybind = super+f=start_search

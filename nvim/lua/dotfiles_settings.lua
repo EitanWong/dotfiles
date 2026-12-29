@@ -6,6 +6,13 @@ if vim.fn.filereadable(path) == 1 then
   if ok and type(data) == "table" then prefs = data end
 end
 
+local shared = (vim.env.XDG_STATE_HOME or (vim.fn.expand("~") .. "/.local/state")) .. "/dotfiles/language"
+local function preference()
+  local ok, lines = pcall(vim.fn.readfile, shared, "", 1)
+  local value = ok and lines[1] or "auto"
+  return (value == "zh-CN" or value == "en") and value or "auto"
+end
+prefs.language = preference()
 local function system_language()
   if vim.fn.has("mac") == 1 then
     local ok, result = pcall(function()
@@ -26,7 +33,7 @@ end
 function M.resolve(choice, system)
   if choice == "zh-CN" or choice == "en" then return choice end
   local tag = (system or ""):lower():gsub("_", "-"):match("^[^.@]+") or ""
-  if tag == "zh" or tag == "zh-cn" or tag == "zh-sg" or tag:match("^zh%-hans") then return "zh-CN" end
+  if tag == "zh" or tag:match("^zh%-") then return "zh-CN" end
   return "en"
 end
 
@@ -44,10 +51,11 @@ end
 
 local function save(key, value)
   local next_prefs = vim.tbl_extend("force", prefs, { [key] = value })
+  local path = key == "language" and shared or path
   local ok, err = pcall(function()
     vim.fn.mkdir(vim.fs.dirname(path), "p")
     local tmp = path .. "." .. vim.fn.getpid()
-    assert(vim.fn.writefile({ vim.json.encode(next_prefs) }, tmp) == 0)
+    assert(vim.fn.writefile({ key == "language" and value or vim.json.encode(next_prefs) }, tmp) == 0)
     assert(vim.uv.fs_rename(tmp, path))
   end)
   if not ok then
@@ -59,20 +67,21 @@ local function save(key, value)
 end
 
 function M.open()
+  prefs.language = preference()
   local t = M.t
   local function choose(key, title, choices)
     vim.ui.select(choices, { prompt = title, format_item = function(item)
       return (item[1] == (prefs[key] or "auto") and "● " or "  ") .. item[2]
     end }, function(item)
       if item and save(key, item[1]) then
-        vim.notify(t("Saved. Restart Neovim to apply.", "已保存。重启 Neovim 后生效。"))
+        vim.notify(t("Saved. Reopen the terminal and Neovim to apply.", "已保存。重新打开终端和 Neovim 后生效。"))
       end
     end)
   end
   local rows = {
     { t("AI service", "AI 服务"), "CodeCompanion", function() require("magpie_ai").open() end },
     { t("Language", "界面语言"), (prefs.language == "zh-CN" and "简体中文") or (prefs.language == "en" and "English") or (t("Follow system", "跟随系统") .. " (" .. t("English", "简体中文") .. ")"), function()
-      choose("language", t("Interface language", "界面语言"), {
+      choose("language", t("Terminal language", "全局界面语言"), {
         { "auto", t("Follow system", "跟随系统") }, { "en", "English" }, { "zh-CN", "简体中文" },
       })
     end },

@@ -1,3 +1,45 @@
+# Read the current shell's regular, global and suffix aliases on demand.
+# Render control characters as text. Never run a selected expansion.
+aliases() {
+  emulate -L zsh
+  zmodload zsh/parameter || return 1
+  local popup=0
+  if [[ $1 == --browse ]]; then popup=1; shift; fi
+  local query="$*" group name value kind row result
+  local -a rows
+  for group kind in aliases '' galiases ' [global]' saliases ' [suffix]'; do
+    for name in "${(@okP)group}"; do
+      case $group in
+        aliases) value=$aliases[$name] ;;
+        galiases) value=$galiases[$name] ;;
+        saliases) value=$saliases[$name] ;;
+      esac
+      rows+=("${(V)name}$kind"$'\t'"${(V)value}")
+    done
+  done
+  if [[ -t 0 && -t 1 ]] && (( $+commands[fzf] )); then
+    local title='别名 · Aliases' keys='Ctrl-I 上一项   Ctrl-E 下一项   Enter 查看   Esc 返回'
+    if [[ ${DOTFILES_LANGUAGE:-${LC_ALL:-${LC_MESSAGES:-$LANG}}} == en* ]]; then
+      title='Aliases'; keys='Ctrl-I Previous   Ctrl-E Next   Enter Show   Esc Back'
+    fi
+    result=$(print -rl -- "$rows[@]" | FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE='' command fzf \
+      --border=rounded --border-label=" $title " --header-first --header="$keys" \
+      --tabstop=16 --layout=reverse --no-multi --no-sort --pointer='›' --prompt='› ' \
+      --bind='ctrl-e:down,ctrl-p:up,alt-i:up,alt-e:down' --query="$query") || return 0
+    print -r -- "$result"
+  else
+    for row in "$rows[@]"; do
+      [[ ${(L)row} == *"${(L)query}"* ]] && print -r -- "$row"
+    done
+  fi
+  if (( popup )) && [[ -t 0 && -t 1 ]]; then
+    print
+    print '  Esc / Enter  ·  返回 / Back'
+    read -sk1 </dev/tty || :
+  fi
+  return 0
+}
+
 # Alias
 alias ..="cd .."
 alias ...="cd ../.."
@@ -44,7 +86,6 @@ mkcd() { emulate -L zsh; [[ -n $1 ]] || { print -u2 'Usage: mkcd DIRECTORY'; ret
 take() { mkcd "$@"; }
 reload() { exec zsh; }
 path() { print -rl -- ${(s.:.)PATH}; }
-whereami() { print -r -- "$(pwd)"; [[ -n ${TMUX:-} ]] && print -r -- "tmux  $(tmux display-message -p '#S:#W')"; }
 extract() {
   emulate -L zsh
   [[ -f $1 ]] || { print -u2 'Usage: extract ARCHIVE'; return 2; }
@@ -243,20 +284,27 @@ function dots() {
       local failed=0
       print 'Dotfiles health'
       if zsh -n $root/zsh/.zshrc; then print '  [OK]   zsh syntax'; else print '  [FAIL] zsh syntax'; failed=1; fi
-      if tmux list-sessions >/dev/null 2>&1; then
-        if tmux list-keys -T prefix C-s | grep -q display-popup; then
-          print '  [OK]   tmux Ctrl-S session picker'
-        else
-          print '  [FAIL] tmux Ctrl-S session picker'; failed=1
-        fi
+      if command herdr --version && command herdr config check; then
+        print '  [OK]   Herdr'
       else
-        print '  [SKIP] No running tmux server'
+        print '  [FAIL] Herdr or config unavailable'; failed=1
       fi
-      if [[ -f $root/ghostty/themes/liquid-light.conf ]]; then print '  [OK]   Ghostty light theme'; else print '  [FAIL] Ghostty light theme'; failed=1; fi
+      local ghost=${commands[ghostty]:-/Applications/Ghostty.app/Contents/MacOS/ghostty} dep
+      if [[ -x $ghost ]]; then
+        if "$ghost" +validate-config; then print '  [OK]   Ghostty config'; else failed=1; fi
+      fi
+      for dep in fzf jq; do
+        (( $+commands[$dep] )) || { print "  [FAIL] $dep unavailable"; failed=1; }
+      done
+      if [[ -n $ORCA_CLI_COMMAND ]] || (( $+commands[orca] || $+commands[orca-ide] )); then
+        print '  [OK]   Orca CLI detected'
+      else
+        print '  [SKIP] Optional Orca CLI missing'
+      fi
       return $failed
       ;;
     *)
-      print -rl -- 'Usage: dots doctor' 'Run read-only checks for shell, tmux, and Ghostty configuration.'
+      print -rl -- 'Usage: dots doctor' 'Run read-only checks for shell, herdr, and Ghostty configuration.'
       ;;
   esac
 }

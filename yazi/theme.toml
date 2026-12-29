@@ -4,14 +4,14 @@ cwd = { fg = "blue", bold = true }
 hovered = { fg = "blue", reversed = true, bold = true }
 preview_hovered = { underline = true }
 find_keyword = { fg = "yellow", bold = true, italic = true }
-find_position = { fg = "magenta", bold = true, italic = true }
+find_position = { fg = "blue", bold = true, italic = true }
 marker_copied = { fg = "green" }
 marker_cut = { fg = "red" }
 marker_marked = { fg = "blue" }
 count_selected = { fg = "blue", reversed = true }
 [tabs]
 active = { fg = "blue", reversed = true, bold = true }
-inactive = { fg = "darkgray" }
+inactive = { fg = "reset" }
 [status]
 perm_type = { fg = "blue" }
 perm_read = { fg = "green" }

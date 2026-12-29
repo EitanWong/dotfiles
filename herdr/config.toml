@@ -1,0 +1,239 @@
+onboarding = false
+
+[theme]
+auto_switch = true
+
+# Match Ghostty's Liquid palettes, including the host background.
+[theme.custom]
+panel_bg = "reset"
+
+[theme.custom.light]
+text = "#1d1d1f"
+sidebar_bg = "#e5e5ea"
+active_row_bg = "#c9ddf8"
+accent = "#1759a6"
+
+[theme.custom.dark]
+text = "#f0f2f4"
+sidebar_bg = "#232629"
+active_row_bg = "#3a4a5e"
+accent = "#75aaff"
+
+[ui]
+window_title = "{workspace} · {tab}"
+tab_bar_right = [{ type = "zoom" }, { type = "datetime", format = "%H:%M" }]
+agent_panel_sort = "priority"
+status_indicators = "dots"
+show_agent_labels_on_pane_borders = true
+prompt_new_tab_name = false
+
+[ui.toast]
+delivery = "herdr"
+
+[session]
+resume_agents_on_restore = true
+
+[experimental]
+switch_ascii_input_source_in_prefix = true
+
+[keys]
+prefix = "ctrl+a"
+settings = "prefix+;"
+detach = "prefix+d"
+reload_config = "prefix+ctrl+r"
+open_notification_target = "prefix+shift+j"
+workspace_picker = ["prefix+s", "prefix+ctrl+s"]
+goto = ["prefix+space", "prefix+w"]
+new_workspace = "prefix+a"
+rename_workspace = "prefix+shift+r"
+close_workspace = "prefix+q"
+previous_agent = "prefix+alt+left"
+next_agent = "prefix+alt+right"
+focus_agent = "prefix+alt+1..9"
+new_tab = "prefix+h"
+rename_tab = "prefix+r"
+previous_tab = ["prefix+up", "prefix+ctrl+h"]
+next_tab = ["prefix+down", "prefix+ctrl+l", "prefix+ctrl+e"]
+move_tab_previous = "prefix+shift+h"
+move_tab_next = "prefix+shift+l"
+close_tab = "prefix+ctrl+x"
+rename_pane = "prefix+comma"
+edit_scrollback = "prefix+enter"
+focus_pane_left = ""
+focus_pane_down = ""
+focus_pane_up = ""
+focus_pane_right = ""
+navigate_pane_left = "n"
+navigate_pane_down = "e"
+navigate_pane_up = "i"
+navigate_pane_right = "o"
+split_vertical = "prefix+minus"
+split_horizontal = "prefix+="
+resize_mode = "prefix+shift+z"
+resize_pane_left = "prefix+ctrl+n"
+resize_pane_down = "prefix+shift+down"
+resize_pane_up = "prefix+shift+up"
+resize_pane_right = "prefix+ctrl+o"
+
+# A single entry point from the shell, an editor or a running agent.
+[[keys.command]]
+key = "alt+s"
+type = "popup"
+width = "76%"
+height = "67%"
+command = 'exec zsh -f "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/start.zsh" popup'
+description = "开始菜单 · Start"
+
+[[keys.command]]
+key = "prefix+t"
+type = "popup"
+width = "76%"
+height = "67%"
+command = 'exec zsh -f "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/start.zsh" popup'
+description = "开始菜单 · Start"
+
+[[keys.command]]
+key = "prefix+l"
+type = "popup"
+width = "80%"
+height = "70%"
+command = 'exec zsh -f "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/start.zsh" aliases'
+description = "查别名 · Aliases"
+
+[[keys.command]]
+key = "prefix+m"
+type = "popup"
+width = "94%"
+height = "92%"
+command = 'exec zsh -f "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/start.zsh" magpie'
+description = "管理模型 · Magpie"
+
+[[keys.command]]
+key = "prefix+shift+p"
+type = "popup"
+width = "85%"
+height = "85%"
+command = "DOTFILES_HERDR_MODE=off exec zsh -i"
+description = "Scratch shell"
+
+[[keys.command]]
+key = "prefix+g"
+type = "popup"
+width = "85%"
+height = "85%"
+command = "lazygit"
+description = "LazyGit"
+
+[[keys.command]]
+key = "prefix+n"
+type = "plugin_action"
+command = "herdr-splits.nav-left"
+description = "Focus split or pane left"
+
+[[keys.command]]
+key = "prefix+e"
+type = "plugin_action"
+command = "herdr-splits.nav-down"
+description = "Focus split or pane down"
+
+[[keys.command]]
+key = "prefix+i"
+type = "plugin_action"
+command = "herdr-splits.nav-up"
+description = "Focus split or pane up"
+
+[[keys.command]]
+key = "prefix+o"
+type = "plugin_action"
+command = "herdr-splits.nav-right"
+description = "Focus split or pane right"
+
+[[keys.command]]
+key = "prefix+p"
+type = "plugin_action"
+command = "chmarax.herdr-nvim.pick-file"
+description = "Pick an agent or project file in Neovim"
+
+[[keys.command]]
+key = "prefix+v"
+type = "plugin_action"
+command = "chmarax.herdr-nvim.toggle"
+description = "Neovim sidebar"
+
+[[keys.command]]
+key = "prefix+shift+v"
+type = "plugin_action"
+command = "persiyanov.reviewr.toggle"
+description = "Review diff"
+
+[[keys.command]]
+key = "prefix+shift+a"
+type = "plugin_action"
+command = "annotate.capture"
+description = "Annotate selection"
+
+[[keys.command]]
+key = "prefix+shift+n"
+type = "shell"
+command = 'herdr pane swap --pane "$HERDR_ACTIVE_PANE_ID" --direction left'
+description = "Swap left"
+
+[[keys.command]]
+key = "prefix+shift+e"
+type = "shell"
+command = 'herdr pane swap --pane "$HERDR_ACTIVE_PANE_ID" --direction down'
+description = "Swap down"
+
+[[keys.command]]
+key = "prefix+shift+i"
+type = "shell"
+command = 'herdr pane swap --pane "$HERDR_ACTIVE_PANE_ID" --direction up'
+description = "Swap up"
+
+[[keys.command]]
+key = "prefix+shift+o"
+type = "shell"
+command = 'herdr pane swap --pane "$HERDR_ACTIVE_PANE_ID" --direction right'
+description = "Swap right"
+
+[[keys.command]]
+key = "prefix+shift+f"
+type = "popup"
+width = "84%"
+height = "67%"
+command = 'herdr pane read "$HERDR_ACTIVE_PANE_ID" --source recent --lines 50000 --raw | fzf --layout=reverse --bind=ctrl-e:down,ctrl-p:up --header="Ctrl-I/E 选择   Tab 多选   Enter 复制   Esc 返回" --tac --no-sort --multi | { result=$(cat); if [ -n "$result" ]; then printf "%s" "$result" | pbcopy; fi; }'
+description = "Search and copy scrollback"
+
+[[keys.command]]
+key = "prefix+f"
+type = "popup"
+width = "84%"
+height = "67%"
+command = 'herdr workspace list | jq -r ".result.workspaces[] | [.workspace_id,.label] | @tsv" | fzf --layout=reverse --bind=ctrl-e:down,ctrl-p:up --header="Ctrl-I/E 选择   Enter 打开   Esc 返回" | cut -f1 | while read -r id; do herdr workspace focus "$id"; done'
+description = "Find workspace"
+
+[[keys.command]]
+key = "prefix+shift+c"
+type = "pane"
+command = 'exec zsh -f "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/start.zsh" --run agents'
+description = "Choose coding agent"
+
+[[keys.command]]
+key = "prefix+alt+p"
+type = "shell"
+command = 'umask 077; herdr pane read "$HERDR_ACTIVE_PANE_ID" --source visible --raw > "$HOME/herdr-$(date +%Y%m%d-%H%M%S).txt"'
+description = "Save visible output"
+
+[[keys.command]]
+key = "prefix+alt+shift+p"
+type = "shell"
+command = 'umask 077; herdr pane read "$HERDR_ACTIVE_PANE_ID" --source recent --lines 50000 --raw > "$HOME/herdr-$(date +%Y%m%d-%H%M%S).txt"'
+description = "Save scrollback"
+
+[[keys.command]]
+key = "prefix+u"
+type = "popup"
+width = "85%"
+height = "75%"
+command = 'exec zsh -fc "source ~/.config/zsh/project.zsh && proj --orca"'
+description = "Orca local projects"

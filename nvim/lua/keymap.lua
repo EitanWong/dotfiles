@@ -35,11 +35,12 @@ vim.keymap.set("", "E", "5j", { noremap = true })   -- ↓ 大跳下 = 下5行
 vim.keymap.set("", "I", "5k", { noremap = true })   -- ↑ 大跳上 = 上5行
 vim.keymap.set("", "O", "$", { noremap = true })    -- → 极端右 = 行尾
 
--- Ctrl+方向 = 移动当前行 (保留原有功能)
-vim.keymap.set("n", "<C-n>", 'line(".")>1 ? ":m .-2<CR>" : ""', { expr = true, silent = true })
-vim.keymap.set("n", "<C-e>", 'line(".")<line("$") ? ":m .+1<CR>" : ""', { expr = true, silent = true })
-vim.keymap.set("v", "<C-n>", 'line(".")>1 ? ":m \'<-2<CR>gv" : ""', { expr = true, silent = true })
-vim.keymap.set("v", "<C-e>", 'line(".")<line("$") ? ":m \'>+1<CR>gv" : ""', { expr = true, silent = true })
+local action_label = require("dotfiles_settings").t
+-- Ctrl-I/E navigate lists. Move lines deliberately with Space z i/e.
+vim.keymap.set("n", "<leader>zi", 'line(".")>1 ? ":m .-2<CR>" : ""', { expr = true, silent = true, desc = action_label("Move up", "向上移动") })
+vim.keymap.set("n", "<leader>ze", 'line(".")<line("$") ? ":m .+1<CR>" : ""', { expr = true, silent = true, desc = action_label("Move down", "向下移动") })
+vim.keymap.set("v", "<leader>zi", 'line(".")>1 ? ":m \'<-2<CR>gv" : ""', { expr = true, silent = true, desc = action_label("Move up", "向上移动") })
+vim.keymap.set("v", "<leader>ze", 'line(".")<line("$") ? ":m \'>+1<CR>gv" : ""', { expr = true, silent = true, desc = action_label("Move down", "向下移动") })
 vim.keymap.set("c", "<C-n>", "<Up>")
 for key, arrow in pairs({ n = "Left", e = "Down", i = "Up", o = "Right" }) do
   vim.keymap.set({ "i", "c", "n", "x", "t" }, "<M-" .. key .. ">", "<" .. arrow .. ">", { silent = true })

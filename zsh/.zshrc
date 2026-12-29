@@ -70,46 +70,27 @@ export PATH
 # Internal helpers
 # ==================================================
 
-# Return first existing file from candidates.
-__first_existing_file() {
-  local candidate
-  for candidate in "$@"; do
-    [[ -f "$candidate" ]] && { print -r -- "$candidate"; return 0; }
-  done
-  return 1
-}
-
-# Return first existing dir from candidates.
-__first_existing_dir() {
-  local candidate
-  for candidate in "$@"; do
-    [[ -d "$candidate" ]] && { print -r -- "$candidate"; return 0; }
-  done
-  return 1
-}
-
-# Source the first matching file. Quiet by default.
-# Usage:
-#   __source_first "label" "/path/a" "/path/b"
+# Resolve plugin paths in this shell. Keep the original lookup order.
 __source_first() {
-  local label="$1"
-  shift
-
   local target
-  target="$(__first_existing_file "$@")" || return 1
-  source "$target"
+  shift
+  for target in "$@"; do
+    [[ -f $target ]] || continue
+    source "$target"
+    return $?
+  done
+  return 1
 }
 
-# Prepend the first matching dir into fpath
-# Usage:
-#   __prepend_fpath_first "label" "/dir/a" "/dir/b"
 __prepend_fpath_first() {
-  local label="$1"
-  shift
-
   local target
-  target="$(__first_existing_dir "$@")" || return 1
-  fpath=("$target" $fpath)
+  shift
+  for target in "$@"; do
+    [[ -d $target ]] || continue
+    fpath=("$target" "${fpath[@]}")
+    return 0
+  done
+  return 1
 }
 
 # ==================================================
@@ -240,9 +221,9 @@ ZSH_HIGHLIGHT_PATTERNS['git reset --hard*']='fg=1,bold,underline'
 if (( $+functions[fzf-tab-complete] )); then
   zstyle ":completion:*" menu no
   zstyle ":completion:*:descriptions" format '[%d]'
-  case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in
-    zh_CN*|zh_SG*|zh_Hans*) __fzf_tab_hint='输入筛选 | Enter 插入 | Esc 取消' ;;
-    *) __fzf_tab_hint='Type to filter | Enter: insert | Esc: cancel' ;;
+  case ${DOTFILES_LANGUAGE:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}} in
+    zh*) __fzf_tab_hint='Ctrl-I/E 选择 | Enter 插入 | Esc 取消' ;;
+    *) __fzf_tab_hint='Ctrl-I/E Move | Enter: insert | Esc: cancel' ;;
   esac
   # Keep Tab's picker on terminal ANSI colors; don't inherit incompatible
   # history/file picker flags from FZF_DEFAULT_OPTS.
@@ -298,7 +279,6 @@ if (( $+functions[compdef] )); then
   compdef _directories proj
 fi
 
-# Yazi follows terminal OSC appearance natively through tmux 3.6+.
 # YAZI_CONFIG_HOME can still select an explicit alternate configuration.
 
 # ==================================================
@@ -317,12 +297,32 @@ fi
 # syntax highlighting should be loaded near the end
 if [[ -o zle && -t 0 && $TERM != dumb ]]; then
   if [[ -r "$ZSH_PLUGIN_ROOT_XDG/zsh-you-should-use/you-should-use.plugin.zsh" ]]; then
-    YSU_HARDCORE=0
+    unset YSU_HARDCORE YSU_HARDCORE_ALIASES  # Hints only, even with inherited settings.
     YSU_MODE=ALL
     YSU_MESSAGE_POSITION=after
-    YSU_MESSAGE_FORMAT='Tip  %command  →  %alias'
+    if [[ ${DOTFILES_LANGUAGE:-${LC_ALL:-${LC_MESSAGES:-$LANG}}} == en* ]]; then
+      YSU_MESSAGE_FORMAT='Tip  %command  →  %alias  (alias)'
+    else
+      YSU_MESSAGE_FORMAT='提示  %command  →  也可以用别名 %alias'
+    fi
     YSU_COLOR=yellow
     source "$ZSH_PLUGIN_ROOT_XDG/zsh-you-should-use/you-should-use.plugin.zsh"
+  else
+    # A minimal installation still gets the hint after the screen clears.
+    _dots_clear_hint() {
+      add-zsh-hook -d precmd _dots_clear_hint
+      if [[ ${DOTFILES_LANGUAGE:-${LC_ALL:-${LC_MESSAGES:-$LANG}}} == en* ]]; then
+        print -u2 'Tip  clear  →  c  (alias)'
+      else
+        print -u2 '提示  clear  →  也可以用别名 c'
+      fi
+    }
+    _dots_watch_clear() {
+      if [[ $1 == clear && ${aliases[c]} == clear ]]; then
+        add-zsh-hook precmd _dots_clear_hint
+      fi
+    }
+    add-zsh-hook preexec _dots_watch_clear
   fi
   if (( $+commands[atuin] )) && [[ ${DOTFILES_HISTORY:-atuin} == atuin ]]; then
     export ATUIN_CONFIG_DIR="$ZDOTDIR/atuin"
@@ -342,7 +342,30 @@ unset BREW_PREFIX
 unset ZSH_PLUGIN_ROOT_XDG
 unset ZSH_PLUGIN_ROOT_BREW
 
-unfunction __first_existing_file
-unfunction __first_existing_dir
 unfunction __source_first
 unfunction __prepend_fpath_first
+
+# A Herdr tab can request one known tool. Never evaluate environment text.
+if [[ $HERDR_ENV == 1 && -n $DOTFILES_OPEN && -t 0 && -z $ZSH_EXECUTION_STRING ]]; then
+  () {
+    unset DOTFILES_OPEN
+    case $1 in files|editor|agents|changes) start --run "$1" ;; esac
+  } "$DOTFILES_OPEN"
+elif [[ -o zle && -t 0 && -t 1 && -z $ZSH_EXECUTION_STRING$SSH_CONNECTION$CI$ORCA_TERMINAL_HANDLE$CODEX_THREAD_ID$CLAUDECODE &&
+        $TERM != dumb && ${DOTFILES_WELCOME:-1} != 0 && ( $HERDR_ENV == 1 || $TERM_PROGRAM == ghostty ) &&
+        ! -e $XDG_STATE_HOME/zsh/start-seen ]]; then
+  if ( setopt noclobber; : > "$XDG_STATE_HOME/zsh/start-seen" ) 2>/dev/null; then
+    if [[ ${DOTFILES_LANGUAGE:-${LC_ALL:-${LC_MESSAGES:-$LANG}}} == en* ]]; then
+      print '  Ctrl-A Keys   Alt-S Start   Alt-H Help   Ctrl-I/E Move   Enter Open   Esc Back'
+    else
+      print '  Ctrl-A 操作   ⌥ S 开始   ⌥ H 帮助   Ctrl-I/E 选择   回车打开   Esc 返回'
+    fi
+  fi
+fi
+
+# >>> magpie agy >>>
+unalias agy 2>/dev/null || true
+agy() {
+  if [ -x '/Applications/magpie.app/Contents/MacOS/magpie' ]; then '/Applications/magpie.app/Contents/MacOS/magpie' agy run "$@"; else command agy "$@"; fi
+}
+# <<< magpie agy <<<

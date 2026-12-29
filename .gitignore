@@ -29,8 +29,9 @@ git/*
 !nvim/
 !nvim/**
 
-!tmux/
-!tmux/**
+!herdr/
+herdr/*
+!herdr/config.toml
 
 !yazi/
 !yazi/**
@@ -60,9 +61,11 @@ zsh/.zcompcache/
 zsh/*.zwc
 zsh/tabtab/
 
-# tmux plugins and local session state
-tmux/plugins/
-tmux/resurrect/
 
 # Authentication stays local even when the gh directory is allowlisted.
 gh/hosts.yml
+
+# Publish the shortcut test only.
+!scripts/
+scripts/*
+!scripts/check-shortcut-help.sh

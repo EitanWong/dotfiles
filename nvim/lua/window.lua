@@ -49,6 +49,11 @@ local function terminal_action(kind, direction, amount)
 end
 
 local function jump(direction)
+	local splits = package.loaded["herdr-splits"]
+	if splits then
+		return splits["move_cursor_" .. terminal_directions[mappings[direction]]]()
+	end
+
 	local prev = vim.fn.winnr()
 	vim.cmd("wincmd " .. direction)
 

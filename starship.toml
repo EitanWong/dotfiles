@@ -4,7 +4,7 @@ command_timeout = 800
 scan_timeout = 20
 
 format = "$os$username$hostname$directory$git_branch$git_commit$git_state$git_status$python$conda$nodejs$rust$golang$docker_context$line_break$character"
-right_format = "$cmd_duration$jobs$status$time [help](bold blue)"
+right_format = "$cmd_duration$jobs$status$time [Ctrl-A](bold blue) [keys](bright-black)"
 
 [os]
 disabled = false
@@ -41,12 +41,12 @@ truncation_symbol = "../"
 [git_branch]
 format = "[$symbol$branch(:$remote_branch)]($style) "
 symbol = "git:"
-style = "bold magenta"
+style = "bright-black"
 truncation_length = 24
 
 [git_commit]
 format = "[@$hash]($style) "
-style = "magenta"
+style = "bright-black"
 
 [git_state]
 format = '[\($state( $progress_current/$progress_total)\)]($style) '

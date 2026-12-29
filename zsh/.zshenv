@@ -10,7 +10,6 @@ export ZSHAREDIR="${ZSHAREDIR:-$XDG_DATA_HOME/zsh}"
 export DOTFILES_CONFIG_HOME="$XDG_CONFIG_HOME"
 export GH_CONFIG_DIR="${GH_CONFIG_DIR:-$XDG_CONFIG_HOME/gh}"
 
-# mdcat cannot inspect the outer terminal from inside tmux.
 if [[ "${TERM_PROGRAM:-}" == ghostty ]]; then
   export MDCAT_IMAGE_PROTOCOL=kitty
 fi
@@ -67,7 +66,7 @@ export BAT_THEME="ansi"
 export HOMEBREW_NO_ANALYTICS=1
 export HOMEBREW_DOWNLOAD_CONCURRENCY=8
 if [[ -z "${PNPM_HOME:-}" ]]; then
-  if [[ "$(uname -s 2>/dev/null || true)" == "Darwin" ]]; then
+  if [[ $OSTYPE == darwin* ]]; then
     export PNPM_HOME="$HOME/Library/pnpm"
   else
     export PNPM_HOME="$XDG_DATA_HOME/pnpm"
@@ -115,17 +114,10 @@ export FZF_DEFAULT_OPTS="
 --prompt='› ' --pointer='›' --marker='•'
 --bind=\"alt-n:backward-char,alt-o:forward-char,alt-i:up,alt-e:down,ctrl-p:up,ctrl-e:down,ctrl-n:backward-char,ctrl-o:forward-char,ctrl-b:backward-word,ctrl-j:forward-word,tab:toggle+down,shift-tab:toggle+up,ctrl-a:select-all,ctrl-r:toggle-all,ctrl-y:execute-silent(printf '%s' {} | ${DOTFILES_CLIPBOARD_COPY})\"
 --border=rounded --padding=1 --margin=1 --scrollbar=▌
---color=fg:-1,bg:-1,hl:4,fg+:-1,bg+:-1,hl+:4,border:8,label:4,prompt:4,pointer:4,marker:2,spinner:4,header:8"
+--color=fg:-1,bg:-1,hl:4,fg+:4,bg+:-1,hl+:4,border:8,label:4,prompt:4,pointer:4,marker:2,spinner:4,header:8"
 
-export FZF_TMUX_OPTS="-p 80%"
 
 
 # Cleanup temporary vars
 unset __TREE_IGNORE
 unset __FD_COMMAND
-
-
-# ClaudeCode
-
-# Unity CLI
-if [ -f "/Users/eitan/.unity/env" ]; then . "/Users/eitan/.unity/env"; fi
