@@ -48,7 +48,7 @@ Herdr 弹窗读取配置里定义的别名。查看当前窗口临时加的别�
 
 ## 外观与速度
 
-蓝色表示当前选择，红色表示错误。Ghostty 跟随系统外观。命令行执行 `DOTFILES_REDUCE_MOTION=1 nvim` 可关闭新的缩进动效，Ghostty 的快速终端动画时长可单独设为 0。菜单支持 `DOTFILES_LANGUAGE=zh start` 和 `DOTFILES_LANGUAGE=en start`。服务状态只在选择查看时读取。
+蓝色表示当前选择，红色表示错误。Ghostty 跟随系统外观。命令行执行 `DOTFILES_REDUCE_MOTION=1 nvim` 可关闭新的缩进动效，Ghostty 的快速终端动画时长可单独设为 0。用 `start --language zh-CN`、`start --language en` 或 `start --language auto` 保存语言偏好。服务状态只在选择查看时读取。
 
 ## 熟悉之后再用的快捷键
 

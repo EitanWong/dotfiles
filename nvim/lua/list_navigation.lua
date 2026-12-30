@@ -1,3 +1,4 @@
+local label_text = require("dotfiles_settings").t
 local M = {}
 local ctrl_i_csi_u = "\27[105;5u"
 
@@ -21,14 +22,14 @@ function M.setup()
     pattern = vim.tbl_keys(list_filetypes),
     callback = function(event)
       local opts = { buffer = event.buf, silent = true, noremap = true }
-      vim.keymap.set("n", "<Up>", "k", vim.tbl_extend("force", opts, { desc = "Previous list item" }))
-      vim.keymap.set("n", ctrl_i_csi_u, "k", vim.tbl_extend("force", opts, { desc = "Previous list item (Ctrl-i)" }))
-      vim.keymap.set("n", "<Down>", "j", vim.tbl_extend("force", opts, { desc = "Next list item" }))
-      vim.keymap.set("n", "i", "k", vim.tbl_extend("force", opts, { desc = "Previous list item (Colemak)" }))
-      vim.keymap.set("n", "e", "j", vim.tbl_extend("force", opts, { desc = "Next list item (Colemak)" }))
-      vim.keymap.set("n", "<M-i>", "k", vim.tbl_extend("force", opts, { desc = "Previous list item" }))
-      vim.keymap.set("n", "<M-e>", "j", vim.tbl_extend("force", opts, { desc = "Next list item" }))
-      vim.keymap.set("n", "<C-e>", "j", vim.tbl_extend("force", opts, { desc = "Next list item" }))
+      vim.keymap.set("n", "<Up>", "k", vim.tbl_extend("force", opts, { desc = label_text("Previous list item", "上一项") }))
+      vim.keymap.set("n", ctrl_i_csi_u, "k", vim.tbl_extend("force", opts, { desc = label_text("Previous list item (Ctrl-i)", "上一项（Ctrl-I）") }))
+      vim.keymap.set("n", "<Down>", "j", vim.tbl_extend("force", opts, { desc = label_text("Next list item", "下一项") }))
+      vim.keymap.set("n", "i", "k", vim.tbl_extend("force", opts, { desc = label_text("Previous list item (Colemak)", "上一项（Colemak）") }))
+      vim.keymap.set("n", "e", "j", vim.tbl_extend("force", opts, { desc = label_text("Next list item (Colemak)", "下一项（Colemak）") }))
+      vim.keymap.set("n", "<M-i>", "k", vim.tbl_extend("force", opts, { desc = label_text("Previous list item", "上一项") }))
+      vim.keymap.set("n", "<M-e>", "j", vim.tbl_extend("force", opts, { desc = label_text("Next list item", "下一项") }))
+      vim.keymap.set("n", "<C-e>", "j", vim.tbl_extend("force", opts, { desc = label_text("Next list item", "下一项") }))
     end,
   })
 end

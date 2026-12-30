@@ -74,6 +74,24 @@ launch() {
     *) return 2 ;;
   esac
 }
+# Read current preferences even if Herdr was launched before a language change.
+case $mode in
+  orca) source "$root/project.zsh" && proj --orca; return $? ;;
+  workspace)
+    hint=$(say 'Ctrl-I/E 选择   Enter 打开   Esc 返回' 'Ctrl-I/E Select   Enter Open   Esc Back')
+    local id
+    id=$(herdr workspace list | jq -r '.result.workspaces[] | [.workspace_id,.label] | @tsv' |
+      fzf --layout=reverse --bind=tab:up,ctrl-e:down,ctrl-p:up --header="$hint" | cut -f1)
+    [[ -z $id ]] || herdr workspace focus "$id"
+    return $? ;;
+  scrollback)
+    hint=$(say 'Ctrl-P/E 选择   Tab 多选   Enter 复制   Esc 返回' 'Ctrl-P/E Select   Tab Mark   Enter Copy   Esc Back')
+    local result
+    result=$(herdr pane read "$HERDR_ACTIVE_PANE_ID" --source recent --lines 50000 --raw |
+      fzf --layout=reverse --bind=ctrl-e:down,ctrl-p:up --header="$hint" --tac --no-sort --multi)
+    [[ -z $result ]] || print -rn -- "$result" | pbcopy
+    return $? ;;
+esac
 if [[ $mode == --run ]]; then launch "$2"; return $?; fi
 if [[ $mode == --models ]]; then show_models; return; fi
 if [[ $mode == aliases ]]; then
@@ -141,7 +159,7 @@ while true; do
       say '  1   按任意键返回，选择「浏览文件」。' '  1   Go back and choose Browse files.'
       say '  2   用 Ctrl-I / Ctrl-E 选文件，右边就能预览。' '  2   Use Ctrl-I / Ctrl-E to preview a file.'
       say '  3   按 q 退出。若询问后台任务，按 n 等它完成。' '  3   Quit with q. If tasks are running, n waits.'
-      print; say '  Ctrl-A 看操作，Alt-S 打开菜单，Esc 返回。' '  Alt-S opens the menu. Esc closes it.'; back ;;
+      print; say '  Ctrl-A 看操作，Alt-S 打开菜单，Esc 返回。' '  Ctrl-A shows actions. Alt-S opens the menu. Esc closes it.'; back ;;
     aliases)
       command zsh -f "$root/start.zsh" aliases ;;
     keys)

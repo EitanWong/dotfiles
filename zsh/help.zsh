@@ -2,7 +2,7 @@ dothelp() {
   emulate -L zsh
   local area=${1:-all}
   if (( $# > 1 )) || [[ $area != (all|nvim|project|herdr|yazi|zsh) ]]; then
-    print -u2 -r -- 'Usage: dothelp [all|nvim|project|herdr|yazi|zsh]'
+    print -u2 -r -- "$(_dot_text 'Usage: dothelp [all|nvim|project|herdr|yazi|zsh]' '用法：dothelp [all|nvim|project|herdr|yazi|zsh]')"
     return 2
   fi
 
@@ -80,7 +80,7 @@ help() {
   local blue='%F{blue}' cyan='%F{cyan}' dim='%F{8}' reset='%f%b'
   [[ -t 1 && $TERM != dumb ]] || blue='' cyan='' dim='' reset=''
   if (( $# > 1 )) || [[ $area != (all|nvim|project|herdr|yazi|zsh) ]]; then
-    print -u2 -P "Usage: ${cyan}help$reset [all|nvim|project|herdr|yazi|zsh]"
+    print -u2 -P "$(_dot_text 'Usage: ' '用法：')${cyan}help$reset [all|nvim|project|herdr|yazi|zsh]"
     return 2
   fi
   local zh=0
@@ -88,7 +88,7 @@ help() {
   if (( zh )); then
     case $area in
       all)
-        print -P "${blue}$B⌘  DOTFILES HELP$reset"
+        print -P "${blue}$B⌘  配置帮助$reset"
         print -P "${dim}先记住三步：$reset"
         print -P "  ${cyan}1$reset  help zsh      终端补全、历史和建议"
         print -P "  ${cyan}2$reset  help project   项目、目录和工作位置"
@@ -142,7 +142,9 @@ help() {
 }
 
 _dothelp_complete() {
-  _arguments '1:tool:(all nvim project herdr yazi zsh)'
+  local label=tool
+  [[ $DOTFILES_LANGUAGE == zh* ]] && label=工具
+  _arguments "1:$label:(all nvim project herdr yazi zsh)"
 }
 (( $+functions[compdef] )) && compdef _dothelp_complete dothelp help
 

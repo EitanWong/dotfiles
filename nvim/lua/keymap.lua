@@ -1,3 +1,4 @@
+local action_label = require("dotfiles_settings").t
 -- ===================================================================
 -- Colemak 水平行键位映射 (n=←, e=↓, i=↑, o=→)
 -- 设计思路:
@@ -15,7 +16,7 @@ vim.keymap.set("", "<Space>", "<Nop>")
 vim.keymap.set("n", "<leader><Up>", function()
   local ctrl_i = vim.api.nvim_eval([=["\<*C-I>"]=])
   vim.api.nvim_feedkeys(ctrl_i, "n", false)
-end, { desc = "Jump forward in location history" })
+end, { desc = action_label("Jump forward in location history", "前进到下一处位置") })
 
 -- special keys
 vim.keymap.set({ "n", "v" }, ";", ":")
@@ -35,7 +36,6 @@ vim.keymap.set("", "E", "5j", { noremap = true })   -- ↓ 大跳下 = 下5行
 vim.keymap.set("", "I", "5k", { noremap = true })   -- ↑ 大跳上 = 上5行
 vim.keymap.set("", "O", "$", { noremap = true })    -- → 极端右 = 行尾
 
-local action_label = require("dotfiles_settings").t
 -- Ctrl-I/E navigate lists. Move lines deliberately with Space z i/e.
 vim.keymap.set("n", "<leader>zi", 'line(".")>1 ? ":m .-2<CR>" : ""', { expr = true, silent = true, desc = action_label("Move up", "向上移动") })
 vim.keymap.set("n", "<leader>ze", 'line(".")<line("$") ? ":m .+1<CR>" : ""', { expr = true, silent = true, desc = action_label("Move down", "向下移动") })
@@ -44,7 +44,7 @@ vim.keymap.set("v", "<leader>ze", 'line(".")<line("$") ? ":m \'>+1<CR>gv" : ""',
 vim.keymap.set("c", "<C-n>", "<Up>")
 for key, arrow in pairs({ n = "Left", e = "Down", i = "Up", o = "Right" }) do
   vim.keymap.set({ "i", "c", "n", "x", "t" }, "<M-" .. key .. ">", "<" .. arrow .. ">", { silent = true })
-  vim.keymap.set("n", "<C-w>" .. key, "<C-w><" .. arrow .. ">", { desc = "Focus " .. arrow })
+  vim.keymap.set("n", "<C-w>" .. key, "<C-w><" .. require("dotfiles_settings").direction(arrow) .. ">", { desc = action_label("Focus ", "聚焦方向：") .. require("dotfiles_settings").direction(arrow) })
 end
 vim.keymap.set("c", "<C-e>", "<Down>")
 
@@ -63,7 +63,7 @@ vim.keymap.set("", "J", "E", { noremap = true })
 vim.keymap.set("n", "k", function()
   return #vim.fn.getline(".") == 0 and '"_cc' or "i"
 end, { expr = true })
-vim.keymap.set({ "x", "o" }, "k", "i", { noremap = true, desc = "Inner text object" })
+vim.keymap.set({ "x", "o" }, "k", "i", { noremap = true, desc = action_label("Inner text object", "内部文本对象") })
 vim.keymap.set("v", "K", "I", { noremap = true })
 
 -- 原 o (open line below / line) → l
@@ -130,7 +130,7 @@ vim.keymap.set("v", "<C-S-M-s>", "<Esc>:up<CR>", { silent = true })
 vim.keymap.set("", "<C-a>", "ggVG$")
 vim.keymap.set({ "i", "v" }, "<C-a>", "<Esc>ggVG$")
 
-vim.keymap.set("n", "<leader>td", ":filetype detect<CR>", { silent = true, desc = "Detect filetype" })
+vim.keymap.set("n", "<leader>td", ":filetype detect<CR>", { silent = true, desc = action_label("Detect filetype", "检测文件类型") })
 
 vim.keymap.set("", "<C-->", "<C-a>")
 vim.keymap.set({ "i", "v" }, "<C-->", "<Esc><C-a>a")
@@ -142,4 +142,4 @@ vim.keymap.set("n", "<leader>`", function() require("lazy").profile() end)
 vim.keymap.set("n", "<leader>tl", function()
   local current = vim.diagnostic.config().virtual_lines
   vim.diagnostic.config { virtual_lines = not current and { current_line = true } or false }
-end, { desc = "Toggle expanded line diagnostics" })
+end, { desc = action_label("Toggle expanded line diagnostics", "展开或收起行诊断") })

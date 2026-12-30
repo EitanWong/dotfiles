@@ -1,3 +1,4 @@
+local t = require("dotfiles_settings").t
 local M = {}
 local uv = vim.uv
 local dir = vim.fn.stdpath("state") .. "/dotfiles-ai"
@@ -58,7 +59,7 @@ function M.adapter()
   assert(not key or not key:find("[%c]"), "Invalid CodeCompanion API key; reset it in :DotfilesSettings")
   return require("codecompanion.adapters").extend("openai_compatible", {
     name = "magpie",
-    formatted_name = local_only and "Magpie (local)" or "Custom AI service",
+    formatted_name = local_only and t("Magpie (local)", "Magpie（本机）") or t("Custom AI service", "自定义 AI 服务"),
     raw = local_only and { "--noproxy", "*", "--max-redirs", "0" } or { "--max-redirs", "0" },
     env = {
       url = origin,
@@ -71,7 +72,6 @@ function M.adapter()
 end
 
 function M.open()
-  local t = require("dotfiles_settings").t
   local endpoint = read("endpoint") or default_endpoint
   local function save(name, value)
     vim.notify(write(name, value)

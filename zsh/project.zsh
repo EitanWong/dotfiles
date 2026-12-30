@@ -19,7 +19,7 @@ _orca_local_projects() {
     fi
   fi
   data=$(command "$cli" worktree list --environment local --limit 500 --json) || {
-    print -u2 'Orca local workspace list unavailable.'
+    _dot_text 'Orca local workspace list unavailable.' '无法读取 Orca 本地工作区列表。' >&2
     return 1
   }
   local -A seen
@@ -38,12 +38,12 @@ _orca_local_projects() {
 function hp() {
   emulate -L zsh
   local selected=${1:-$PWD} label id workspaces
-  [[ -d $selected ]] || { print -u2 -r -- "Directory not found: $selected"; return 1; }
-  (( $+commands[herdr] && $+commands[jq] )) || { print -u2 'hp requires herdr and jq.'; return 1; }
+  [[ -d $selected ]] || { _dot_text "Directory not found: $selected" "找不到目录：$selected" >&2; return 1; }
+  (( $+commands[herdr] && $+commands[jq] )) || { _dot_text 'hp requires herdr and jq.' 'hp 需要先安装 herdr 和 jq。' >&2; return 1; }
   selected=${selected:A}
   label="${selected:t}-$(print -rn -- "$selected" | cksum | cut -d' ' -f1)"
   workspaces=$(command herdr workspace list) || {
-    print -u2 'Open Herdr in Ghostty first, then retry hp.'
+    _dot_text 'Open Herdr in Ghostty first, then retry hp.' '请先在 Ghostty 打开 Herdr，再运行 hp。' >&2
     return 1
   }
   id=$(jq -r --arg label "$label" '.result.workspaces | map(select(.label == $label))[0].workspace_id // empty' <<< "$workspaces") || return 1
@@ -61,9 +61,9 @@ function proj() {
   emulate -L zsh
   local selected candidates
   if [[ $1 == --orca ]]; then
-    (( $+commands[fzf] && $+commands[jq] )) || { print -u2 'Orca picker requires fzf and jq.'; return 1; }
+    (( $+commands[fzf] && $+commands[jq] )) || { _dot_text 'Orca picker requires fzf and jq.' '选择 Orca 项目需要先安装 fzf 和 jq。' >&2; return 1; }
     candidates=$(_orca_local_projects) || return 1
-    [[ -n $candidates ]] || { print -u2 'No local Orca projects available.'; return 1; }
+    [[ -n $candidates ]] || { _dot_text 'No local Orca projects available.' '没有可用的 Orca 本地项目。' >&2; return 1; }
     selected=$(fzf --bind='tab:up,ctrl-e:down,ctrl-p:up' --no-multi --height=80% --layout=reverse --prompt='Orca  › ' --border=rounded --header="$hint" <<< "$candidates") || return 1
   elif (( $# )); then selected=$1
   elif (( $+commands[fzf] )); then selected=$(_project_find | fzf --bind='tab:up,ctrl-e:down,ctrl-p:up' --height=60% --layout=reverse --border=rounded --prompt="$picker" --header="$hint")
@@ -83,10 +83,10 @@ function wt() {
   (( $# )) && shift
   case $action in
     list) git worktree list ;;
-    new) local branch=$1; [[ -n $branch ]] || { print -u2 'Usage: wt new BRANCH [PATH]'; return 2; }; local base=$(git rev-parse --show-toplevel) || return; local path=$2; [[ -n $path ]] || path=$base-$branch; git worktree add -b $branch $path ;;
-    remove) local path=$1; [[ -n $path ]] || { print -u2 'Usage: wt remove PATH'; return 2; }; git worktree remove $path ;;
+    new) local branch=$1; [[ -n $branch ]] || { print -u2 "$(_dot_text 'Usage: wt new BRANCH [PATH]' '用法：wt new BRANCH [PATH]')"; return 2; }; local base=$(git rev-parse --show-toplevel) || return; local path=$2; [[ -n $path ]] || path=$base-$branch; git worktree add -b $branch $path ;;
+    remove) local path=$1; [[ -n $path ]] || { print -u2 "$(_dot_text 'Usage: wt remove PATH' '用法：wt remove PATH')"; return 2; }; git worktree remove $path ;;
     prune) git worktree prune ;;
-    *) print -rl -- 'Usage: wt list' '       wt new BRANCH [PATH]' '       wt remove PATH' '       wt prune'; return 2;;
+    *) print -rl -- "$(_dot_text 'Usage: wt list' '用法：wt list')" '       wt new BRANCH [PATH]' '       wt remove PATH' '       wt prune'; return 2;;
   esac
 }
 function task() {
@@ -96,13 +96,13 @@ function task() {
   local cmd root start elapsed rc
   root=$(git rev-parse --show-toplevel 2>/dev/null) || root=$PWD
   case $action in
-    test) if [[ -f $root/pyproject.toml ]]; then cmd='python -m pytest'; elif [[ -f $root/package.json ]]; then cmd='npm test'; elif [[ -f $root/Cargo.toml ]]; then cmd='cargo test'; elif [[ -f $root/go.mod ]]; then cmd='go test ./...'; else print -u2 'No test task detected'; return 2; fi;;
-    format) if [[ -f $root/pyproject.toml ]]; then cmd='ruff format .'; elif [[ -f $root/package.json ]]; then cmd='npm run format'; elif [[ -f $root/Cargo.toml ]]; then cmd='cargo fmt'; else print -u2 'No format task detected'; return 2; fi;;
-    lint) if [[ -f $root/pyproject.toml ]]; then cmd='ruff check .'; elif [[ -f $root/package.json ]]; then cmd='npm run lint'; elif [[ -f $root/Cargo.toml ]]; then cmd='cargo clippy'; else print -u2 'No lint task detected'; return 2; fi;;
-    run) cmd="$*"; [[ -n $cmd ]] || { print -u2 'Usage: task run COMMAND'; return 2; };;
-    *) print -rl -- 'Usage: task test' '       task format' '       task lint' '       task run COMMAND'; return 2;;
+    test) if [[ -f $root/pyproject.toml ]]; then cmd='python -m pytest'; elif [[ -f $root/package.json ]]; then cmd='npm test'; elif [[ -f $root/Cargo.toml ]]; then cmd='cargo test'; elif [[ -f $root/go.mod ]]; then cmd='go test ./...'; else _dot_text 'No test task detected' '未找到测试任务' >&2; return 2; fi;;
+    format) if [[ -f $root/pyproject.toml ]]; then cmd='ruff format .'; elif [[ -f $root/package.json ]]; then cmd='npm run format'; elif [[ -f $root/Cargo.toml ]]; then cmd='cargo fmt'; else _dot_text 'No format task detected' '未找到格式化任务' >&2; return 2; fi;;
+    lint) if [[ -f $root/pyproject.toml ]]; then cmd='ruff check .'; elif [[ -f $root/package.json ]]; then cmd='npm run lint'; elif [[ -f $root/Cargo.toml ]]; then cmd='cargo clippy'; else _dot_text 'No lint task detected' '未找到代码检查任务' >&2; return 2; fi;;
+    run) cmd="$*"; [[ -n $cmd ]] || { print -u2 "$(_dot_text 'Usage: task run COMMAND' '用法：task run COMMAND')"; return 2; };;
+    *) print -rl -- "$(_dot_text 'Usage: task test' '用法：task test')" '       task format' '       task lint' '       task run COMMAND'; return 2;;
   esac
-  print -r -- "task: $cmd"
+  _dot_text "task: $cmd" "任务：$cmd"
   start=$SECONDS
   if [[ $action == run ]]; then
     ( "$@" )
@@ -111,9 +111,9 @@ function task() {
   fi
   rc=$?
   elapsed=$(( SECONDS - start ))
-  print "task: exit $rc (${elapsed}s)"
+  _dot_text "task: exit $rc (${elapsed}s)" "任务退出码 $rc（${elapsed} 秒）"
   if (( elapsed >= 15 && $+commands[terminal-notifier] )); then
-    terminal-notifier -title 'Task finished' -message "$action: exit $rc" >/dev/null 2>&1 || true
+    terminal-notifier -title "$(_dot_text 'Task finished' '任务完成')" -message "$(_dot_text "$action: exit $rc" "$action 退出码 $rc")" >/dev/null 2>&1 || true
   fi
   return $rc
 }
@@ -123,20 +123,24 @@ function whereami() {
   local root branch
   root=$(git rev-parse --show-toplevel 2>/dev/null || print -r -- $PWD)
   branch=$(git branch --show-current 2>/dev/null || print -r -- '-')
-  print -P '%F{blue}LOCATION%f  %B%~%b'
-  print -P "  project  %F{cyan}$root%f"
-  print -P "  branch   %F{magenta}$branch%f"
+  local title=LOCATION project_label=project branch_label=branch host_label=host outside=outside help_label=help join=or
+  if [[ $DOTFILES_LANGUAGE == zh* ]]; then
+    title=当前位置 project_label=项目 branch_label=分支 host_label=终端 outside=未连接 help_label=帮助 join=或
+  fi
+  print -P "%F{blue}$title%f  %B%~%b"
+  print -P "  $project_label  %F{cyan}${root//\%/%%}%f"
+  print -P "  $branch_label  %F{magenta}${branch//\%/%%}%f"
   if [[ $TERM_PROGRAM == (Orca|orca) || -n $ORCA_TERMINAL_HANDLE ]]; then
-    print -r -- '  host     Orca'
+    print -r -- "  $host_label  Orca"
   elif [[ -n $GHOSTTY_RESOURCES_DIR || $TERM_PROGRAM == ghostty ]]; then
-    print -r -- '  host     Ghostty'
+    print -r -- "  $host_label  Ghostty"
   fi
   if [[ $HERDR_ENV == 1 ]]; then
     print -r -- "  Herdr    $HERDR_WORKSPACE_ID / $HERDR_TAB_ID / $HERDR_PANE_ID"
   else
-    print -r -- "  Herdr    outside"
+    print -r -- "  Herdr    $outside"
   fi
-  print -P '  help     %F{yellow}guide%f  or  %F{yellow}dothelp project%f'
+  print -P "  $help_label  %F{yellow}guide%f  $join  %F{yellow}dothelp project%f"
 }
 
 function guide() {

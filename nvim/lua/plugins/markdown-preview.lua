@@ -1,3 +1,4 @@
+local label_text = require("dotfiles_settings").t
 return {
 	{
 		"delphinus/md-render.nvim",
@@ -8,8 +9,8 @@ return {
 		},
 		ft = { "markdown", "md" },
 		keys = {
-			{ "<leader>mp", "<Plug>(md-render-preview)", desc = "Markdown preview" },
-			{ "<leader>mt", "<Plug>(md-render-preview-tab)", desc = "Markdown preview in tab" },
+			{ "<leader>mp", "<Plug>(md-render-preview)", desc = label_text("Markdown preview", "预览 Markdown") },
+			{ "<leader>mt", "<Plug>(md-render-preview-tab)", desc = label_text("Markdown preview in tab", "在标签页预览 Markdown") },
 		},
 	},
 }

@@ -1,3 +1,4 @@
+local label_text = require("dotfiles_settings").t
 return {
 	{
 		"nvim-treesitter/nvim-treesitter",
@@ -34,7 +35,7 @@ return {
 					for _, mapping in ipairs(selections) do
 						vim.keymap.set({ "x", "o" }, mapping[1], function()
 							select(mapping[2], "textobjects")
-						end, { desc = "Select " .. mapping[2] })
+						end, { desc = label_text("Select ", "选择 ") .. mapping[2] })
 					end
 					local movements = {
 						{ "]a", "goto_next_start", "@parameter.outer" },
@@ -53,7 +54,7 @@ return {
 					for _, mapping in ipairs(movements) do
 						vim.keymap.set({ "n", "x", "o" }, mapping[1], function()
 							move[mapping[2]](mapping[3], "textobjects")
-						end, { desc = "Move to " .. mapping[3] })
+						end, { desc = label_text("Move to ", "跳转到 ") .. mapping[3] })
 					end
 				end,
 			},
@@ -88,13 +89,13 @@ return {
 				end
 				tried_python_install = true
 				if #vim.api.nvim_get_runtime_file("parser/python.*", false) > 0 then
-					vim.notify("Python parser could not start. Try :TSUpdate python.", vim.log.levels.WARN)
+					vim.notify(label_text("Python parser could not start. Try :TSUpdate python.", "Python 解析器启动失败，请尝试 :TSUpdate python。"), vim.log.levels.WARN)
 					return
 				end
 				treesitter.install({ "python" }):await(vim.schedule_wrap(function(err, installed)
 					if err or not installed then
 						vim.notify(
-							"Python parser not installed. Check :messages, then run :TSInstall python.",
+							label_text("Python parser not installed. Check :messages, then run :TSInstall python.", "未安装 Python 解析器。请查看 :messages，再运行 :TSInstall python。"),
 							vim.log.levels.WARN
 						)
 						return
@@ -130,9 +131,9 @@ return {
 					end
 				end,
 			})
-			vim.keymap.set("n", "<CR>", "v_an", { desc = "Select syntax node" })
-			vim.keymap.set("x", "<CR>", "an", { desc = "Expand syntax selection" })
-			vim.keymap.set("x", "<S-CR>", "in", { desc = "Shrink syntax selection" })
+			vim.keymap.set("n", "<CR>", "v_an", { desc = label_text("Select syntax node", "选择语法节点") })
+			vim.keymap.set("x", "<CR>", "an", { desc = label_text("Expand syntax selection", "扩大语法选区") })
+			vim.keymap.set("x", "<S-CR>", "in", { desc = label_text("Shrink syntax selection", "缩小语法选区") })
 		end,
 	},
 

@@ -165,16 +165,16 @@ local function attach(event)
 	map("n", "<leader>d", vim.diagnostic.open_float, t("Line diagnostics", "当前行诊断"))
 	map("n", "[d", function()
 		vim.diagnostic.jump({ count = -1, float = true })
-	end, "Previous diagnostic")
+	end, t("Previous diagnostic", "上一条诊断"))
 	map("n", "]d", function()
 		vim.diagnostic.jump({ count = 1, float = true })
-	end, "Next diagnostic")
+	end, t("Next diagnostic", "下一条诊断"))
 	map("n", "[e", function()
 		vim.diagnostic.jump({ count = -1, severity = vim.diagnostic.severity.ERROR, float = true })
-	end, "Previous error")
+	end, t("Previous error", "上一个错误"))
 	map("n", "]e", function()
 		vim.diagnostic.jump({ count = 1, severity = vim.diagnostic.severity.ERROR, float = true })
-	end, "Next error")
+	end, t("Next error", "下一个错误"))
 	if client:supports_method("textDocument/inlayHint") then
 		vim.lsp.inlay_hint.enable(true, { bufnr = event.buf })
 		map("n", "<leader>th", function()
@@ -218,7 +218,7 @@ return {
 				callback = function(event)
 					vim.keymap.set("n", "<leader>tR", function()
 						vim.b.disable_python_fix = not vim.b.disable_python_fix
-						vim.notify("Ruff fixes: " .. (vim.b.disable_python_fix and "off" or "on"))
+						vim.notify(t("Ruff fixes: ", "Ruff 修复：") .. (vim.b.disable_python_fix and t("off", "关闭") or t("on", "开启")))
 					end, { buffer = event.buf, desc = t("Toggle Ruff fixes for file", "切换当前文件的 Ruff 修复") })
 					vim.keymap.set("n", "<leader>i", function()
 						require("python_import").add()
@@ -246,7 +246,7 @@ return {
 				"<leader>tf",
 				function()
 					vim.g.disable_autoformat = not vim.g.disable_autoformat
-					vim.notify("Format on save: " .. (vim.g.disable_autoformat and "off" or "on"))
+					vim.notify(t("Format on save: ", "保存时格式化：") .. (vim.g.disable_autoformat and t("off", "关闭") or t("on", "开启")))
 				end,
 				desc = t("Toggle format on save", "切换保存时格式化"),
 			},

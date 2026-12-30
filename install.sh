@@ -115,13 +115,13 @@ REPO
   elif command -v nix >/dev/null 2>&1; then
     nix profile install nixpkgs#glow nixpkgs#mdcat nixpkgs#chafa
   else
-    printf 'Cannot install Glow and mdcat automatically: install Homebrew, MacPorts, apt, dnf, pacman, zypper, apk, xbps, FreeBSD pkg, or Nix first.\n' >&2
+    message '无法自动安装 Glow 和 mdcat，请先安装系统包管理器。' 'Cannot install Glow and mdcat automatically: install Homebrew, MacPorts, apt, dnf, pacman, zypper, apk, xbps, FreeBSD pkg, or Nix first.' >&2
     return 1
   fi
 
-  command -v glow >/dev/null 2>&1 || { printf 'glow installation did not put glow on PATH\n' >&2; return 1; }
-  command -v mdcat >/dev/null 2>&1 || { printf 'mdcat installation did not put mdcat on PATH\n' >&2; return 1; }
-  command -v chafa >/dev/null 2>&1 || { printf 'chafa installation did not put chafa on PATH\n' >&2; return 1; }
+  command -v glow >/dev/null 2>&1 || { message '安装后仍无法在 PATH 找到 glow。' 'glow installation did not put glow on PATH' >&2; return 1; }
+  command -v mdcat >/dev/null 2>&1 || { message '安装后仍无法在 PATH 找到 mdcat。' 'mdcat installation did not put mdcat on PATH' >&2; return 1; }
+  command -v chafa >/dev/null 2>&1 || { message '安装后仍无法在 PATH 找到 chafa。' 'chafa installation did not put chafa on PATH' >&2; return 1; }
   glow --version >/dev/null
   mdcat --version >/dev/null
   chafa --version >/dev/null
@@ -195,7 +195,7 @@ link_component() {
   if [ -e "$target$backup_suffix" ] || [ -L "$target$backup_suffix" ]; then die "备份路径已存在 $target$backup_suffix" "Backup already exists at $target$backup_suffix"; fi
   if [ -e "$target" ] || [ -L "$target" ]; then
     mv "$target" "$target$backup_suffix"
-    printf 'backup: %s\n' "$target$backup_suffix"
+    message "备份：$target$backup_suffix" "backup: $target$backup_suffix"
   fi
   changed="$name $changed"
   ln -s "$source" "$target"
@@ -208,6 +208,6 @@ for name in ghostty lazygit nvim yazi zsh herdr/config.toml starship.toml .zshen
 if command -v herdr >/dev/null; then herdr config check || die 'Herdr 配置检查失败，恢复旧配置。' "Herdr configuration check failed. Restoring previous settings."; fi
 if [ "$mode" = full ]; then git config --global core.excludesFile "$config_home/git/ignore"; fi
 trap - EXIT HUP INT TERM
-printf 'installed dotfiles from %s\n' "$repo_root"
-printf 'config home: %s\n' "$config_home"
+message "已安装配置，来源：$repo_root" "installed dotfiles from $repo_root"
+message "配置目录：$config_home" "config home: $config_home"
 message '打开新的 Ghostty 窗口，按 Ctrl-A 查看操作，Option-S 打开菜单，Esc 返回。' 'Open a new Ghostty window. Ctrl-A shows actions, Option-S opens the menu, Esc goes back.'

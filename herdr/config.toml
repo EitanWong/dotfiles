@@ -201,7 +201,7 @@ key = "prefix+shift+f"
 type = "popup"
 width = "84%"
 height = "67%"
-command = 'herdr pane read "$HERDR_ACTIVE_PANE_ID" --source recent --lines 50000 --raw | fzf --layout=reverse --bind=ctrl-e:down,ctrl-p:up --header="Ctrl-I/E 选择   Tab 多选   Enter 复制   Esc 返回" --tac --no-sort --multi | { result=$(cat); if [ -n "$result" ]; then printf "%s" "$result" | pbcopy; fi; }'
+command = 'exec zsh -f "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/start.zsh" scrollback'
 description = "Search and copy scrollback"
 
 [[keys.command]]
@@ -209,7 +209,7 @@ key = "prefix+f"
 type = "popup"
 width = "84%"
 height = "67%"
-command = 'herdr workspace list | jq -r ".result.workspaces[] | [.workspace_id,.label] | @tsv" | fzf --layout=reverse --bind=tab:up,ctrl-e:down,ctrl-p:up --header="Ctrl-I/E 选择   Enter 打开   Esc 返回" | cut -f1 | while read -r id; do herdr workspace focus "$id"; done'
+command = 'exec zsh -f "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/start.zsh" workspace'
 description = "Find workspace"
 
 [[keys.command]]
@@ -235,5 +235,5 @@ key = "prefix+u"
 type = "popup"
 width = "85%"
 height = "75%"
-command = 'exec zsh -fc "source ~/.config/zsh/project.zsh && proj --orca"'
+command = 'exec zsh -f "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/start.zsh" orca'
 description = "Orca local projects"

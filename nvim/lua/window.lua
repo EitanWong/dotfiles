@@ -1,3 +1,4 @@
+local label_text = require("dotfiles_settings").t
 local mappings = {
 	k = "top",
 	j = "bottom",
@@ -227,5 +228,5 @@ map_set("mo", "WindowMoveRight", 2)
 
 for key, direction in pairs({ n = "h", e = "j", i = "k", o = "l" }) do
   vim.keymap.set("n", "<leader>w" .. key, function() jump(direction) end,
-    { desc = "Window " .. mappings[direction] })
+    { desc = label_text("Window ", "窗口：") .. require("dotfiles_settings").direction(mappings[direction]) })
 end

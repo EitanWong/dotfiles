@@ -28,6 +28,10 @@ _dot_language() {
 }
 _dot_language
 
+_dot_text() {
+  if [[ $DOTFILES_LANGUAGE == zh* ]]; then print -r -- "$2"; else print -r -- "$1"; fi
+}
+
 # Launch only a locally installed agent, with its own auth and approval settings.
 ha() {
   emulate -L zsh
@@ -43,11 +47,11 @@ ha() {
     return 1
   fi
   if [[ -z $agent ]]; then
-    (( $+commands[fzf] )) || { print -u2 'Run ha codex or ha claude'; return 1; }
+    (( $+commands[fzf] )) || { _dot_text 'Run ha codex or ha claude' '请运行 ha codex 或 ha claude' >&2; return 1; }
     # Orca sends Ctrl-I as Tab. Override the global toggle+down only in this picker.
     agent=$(print -rl -- $installed | fzf --bind='tab:up,ctrl-e:down,ctrl-p:up' --prompt='AI  › ' --header="$header" --reverse) || return 1
   fi
-  (( $installed[(Ie)$agent] )) || { print -u2 "Available agents: $installed"; return 2; }
+  (( $installed[(Ie)$agent] )) || { _dot_text "Available agents: $installed" "可用助手：$installed" >&2; return 2; }
   # The other CLIs already read Magpie's per-agent config. agy uses its launcher.
   if [[ $agent == agy ]] && (( $+commands[magpie] )); then
     command magpie agy run "${@:2}"
@@ -58,5 +62,6 @@ ha() {
 
 # Keep the full picker and Magpie CLI off the shell startup path.
 start() {
-  command zsh -f "${ZDOTDIR:-${XDG_CONFIG_HOME:-$HOME/.config}/zsh}/start.zsh" "$@"
+  command zsh -f "${ZDOTDIR:-${XDG_CONFIG_HOME:-$HOME/.config}/zsh}/start.zsh" "$@" || return $?
+  _dot_language
 }

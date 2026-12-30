@@ -274,8 +274,13 @@ fi
 [[ -f "$ZDOTDIR/function.zsh" ]] && source "$ZDOTDIR/function.zsh"
 [[ -f "$ZDOTDIR/project.zsh" ]] && source "$ZDOTDIR/project.zsh"
 if (( $+functions[compdef] )); then
-  compdef '_values "Project task" "test[Run tests]" "lint[Check code]" "format[Rewrite formatting]" "run[Run command]"' task
-  compdef '_values "Worktree" "list[Show branches]" "new[Create branch]" "remove[Remove worktree]" "prune[Clean records]"' wt
+  if [[ $DOTFILES_LANGUAGE == zh* ]]; then
+    compdef '_values "项目任务" "test[运行测试]" "lint[检查代码]" "format[格式化代码]" "run[运行命令]"' task
+    compdef '_values "工作树" "list[显示分支]" "new[创建分支]" "remove[移除工作树]" "prune[清理记录]"' wt
+  else
+    compdef '_values "Project task" "test[Run tests]" "lint[Check code]" "format[Rewrite formatting]" "run[Run command]"' task
+    compdef '_values "Worktree" "list[Show branches]" "new[Create branch]" "remove[Remove worktree]" "prune[Clean records]"' wt
+  fi
   compdef _directories proj
 fi
 

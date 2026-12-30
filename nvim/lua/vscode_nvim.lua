@@ -1,3 +1,4 @@
+local label_text = require("dotfiles_settings").t
 local ok, vscode = pcall(require, "vscode")
 if not ok then
 	return
@@ -57,7 +58,7 @@ local prefix = "<C-S-M-w>"
 for key, commands in pairs(directions) do
 	local side, resize = unpack(commands)
 	local focus = action("workbench.action.focus" .. side .. "Group")
-	map("n", "<leader>w" .. key, focus, { silent = true, desc = "Focus group " .. side })
+	map("n", "<leader>w" .. key, focus, { silent = true, desc = label_text("Focus group ", "聚焦编辑组：") .. require("dotfiles_settings").direction(side) })
 	map(editor_modes, prefix .. "j" .. key, focus, { silent = true })
 	map(editor_modes, prefix .. "m" .. key, action("workbench.action.moveEditorTo" .. side .. "Group"), { silent = true })
 	map(editor_modes, prefix .. "r" .. key, action("workbench.action." .. resize), { silent = true })

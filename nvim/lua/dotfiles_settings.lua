@@ -40,6 +40,11 @@ end
 M.language = M.resolve(prefs.language, (prefs.language == nil or prefs.language == "auto") and system_language() or nil)
 function M.t(en, zh) return M.language == "zh-CN" and zh or en end
 
+local directions = { left = "左", right = "右", up = "上", down = "下", top = "上", bottom = "下", above = "上", below = "下" }
+function M.direction(name)
+  return M.t(name, directions[name:lower()] or name)
+end
+
 function M.appearance()
   return (prefs.appearance == "dark" or prefs.appearance == "light") and prefs.appearance or nil
 end

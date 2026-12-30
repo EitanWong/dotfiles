@@ -1,3 +1,4 @@
+local label_text = require("dotfiles_settings").t
 return {
 	{ "ChmaraX/herdr-nvim", lazy = false, pin = true, opts = {} },
 	{
@@ -15,7 +16,7 @@ return {
 			for key, arrow in pairs({ n = "Left", e = "Down", i = "Up", o = "Right" }) do
 				local dir = arrow:lower()
 				local move = splits["move_cursor_" .. dir]
-				local opts = { desc = "Focus split or Herdr pane " .. dir }
+				local opts = { desc = label_text("Focus split or Herdr pane ", "切换分屏或 Herdr 窗格：") .. require("dotfiles_settings").direction(dir) }
 				nav[dir] = "<M-" .. arrow .. ">"
 				vim.keymap.set({ "n", "i", "t", "x" }, nav[dir], move, opts)
 				vim.keymap.set("n", "<C-w>" .. key, move, opts)

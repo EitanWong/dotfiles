@@ -19,7 +19,7 @@ herdr-auto() {
   case $1 in
     off) mkdir -p "$dir" && touch "$dir/no-herdr" ;;
     on) [[ ! -f $dir/no-herdr ]] || unlink "$dir/no-herdr" ;;
-    *) print 'Usage: herdr-auto on|off'; return 2 ;;
+    *) print "$(_dot_text 'Usage: herdr-auto on|off' '用法：herdr-auto on|off')"; return 2 ;;
   esac
 }
 
@@ -35,5 +35,5 @@ herdr-auto() {
   [[ ! -e ${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/no-herdr ]] || return 0
   (( $+commands[herdr] )) || return 0
   herdr && exit 0
-  print -u2 'Herdr unavailable, continuing in Zsh.'
+  _dot_text 'Herdr unavailable, continuing in Zsh.' 'Herdr 不可用，已进入 Zsh。' >&2
 }

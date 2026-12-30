@@ -59,9 +59,9 @@ Type `aliases` in Zsh to include temporary aliases. Both `clear` and `c` work. O
 
 ## 语言与工作区 · Language and workspaces
 
-**Option-S → 设置 → 界面语言**，或在 Neovim 执行 `:DotfilesSettings`。默认跟随系统，支持简体中文和英语。重新打开终端和 Neovim 后生效。第三方插件的翻译覆盖范围各异。
+**Option-S → 设置 → 界面语言**，或在 Neovim 执行 `:DotfilesSettings`。默认跟随系统，支持简体中文和英语。重新打开终端和 Neovim 后生效。Herdr 和 Yazi 的静态键位说明及第三方工具输出可能仍显示英文。
 
-Choose **Option-S → Settings → Language** or run one of these commands. Reopen the terminal and Neovim after switching.
+Choose **Option-S → Settings → Language** or run one of these commands. Reopen the terminal and Neovim after switching. Static key descriptions and third-party messages may remain in English.
 
 ```sh
 start --language auto

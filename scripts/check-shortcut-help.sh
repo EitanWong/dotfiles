@@ -10,7 +10,19 @@ cleanup() {
   herdr session delete "$session" >/dev/null 2>&1 || :
   rm -rf -- "$tmp"
 }
-mkdir "$tmp/path-example"
+mkdir -p "$tmp/path-example" "$tmp/zsh-state/dotfiles"
+root=$(CDPATH='' cd -P "$(dirname "$0")/.." && pwd)
+# Check both languages without changing the user's choice. The UI tests below use English.
+for lang in zh-CN en; do
+  printf '%s\n' "$lang" > "$tmp/zsh-state/dotfiles/language"
+  menu=$(XDG_STATE_HOME="$tmp/zsh-state" zsh -f "$root/zsh/start.zsh" --list)
+  case "$lang:$menu" in
+    zh-CN:*第一次使用*|en:*'First steps'*) ;;
+    *) echo "Unexpected start menu for $lang" >&2; exit 1 ;;
+  esac
+  XDG_STATE_HOME="$tmp/zsh-state" XDG_CONFIG_HOME="$root" EXPECT_LANGUAGE="$lang" \
+    nvim -u NONE -i NONE --headless '+lua local ok,settings=pcall(require,"dotfiles_settings"); if not ok or settings.language ~= vim.env.EXPECT_LANGUAGE then vim.cmd("cq") end' '+qa!'
+done
 h server >"$tmp/server.log" 2>&1 &
 server=$!
 trap cleanup EXIT
@@ -19,7 +31,7 @@ nvim=$(h workspace create --cwd "$tmp" --focus | jq -er .result.root_pane.pane_i
 yazi=$(h tab create --cwd "$tmp" | jq -er .result.root_pane.pane_id)
 zsh=$(h tab create --env LC_ALL=C --env XDG_STATE_HOME="$tmp/zsh-state" | jq -er .result.root_pane.pane_id)
 sleep 1
-h pane run "$nvim" 'env NVIM_SKIP_PLUGIN_INSTALL=1 NVIM_SKIP_TOOL_INSTALL=1 nvim -i NONE' >/dev/null
+h pane run "$nvim" "env XDG_STATE_HOME='$tmp/zsh-state' NVIM_SKIP_PLUGIN_INSTALL=1 NVIM_SKIP_TOOL_INSTALL=1 nvim -i NONE" >/dev/null
 h pane run "$yazi" yazi >/dev/null
 pane() { case $1 in nvim) id=$nvim;; yazi) id=$yazi;; zsh) id=$zsh;; esac; }
 send() {

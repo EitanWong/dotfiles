@@ -297,12 +297,12 @@ return {
 		keys = {
 			{ "<C-k>", nil, mode = { "n", "v" } },
 			{ "<C-m>", nil, mode = { "n", "v" } },
-			{ "<leader>V", nil, desc = "Select all matches" },
+			{ "<leader>V", nil, desc = t("Select all matches", "选中所有匹配项") },
 			{
 				"<leader>C",
 				[[:VMSearch ^\s*\zs#.*$<CR>]],
 				mode = "x",
-				desc = "Select existing # comments",
+				desc = t("Select existing # comments", "选中已有的 # 注释"),
 			},
 		},
 		init = function()
@@ -352,8 +352,8 @@ return {
 	{
 		"Wansmer/treesj",
 		keys = {
-			{ "<leader>j", ":TSJSplit<CR>", silent = true, desc = "Split code structure" },
-			{ "<leader>J", ":TSJJoin<CR>", silent = true, desc = "Join code structure" },
+			{ "<leader>j", ":TSJSplit<CR>", silent = true, desc = t("Split code structure", "拆分代码结构") },
+			{ "<leader>J", ":TSJJoin<CR>", silent = true, desc = t("Join code structure", "合并代码结构") },
 		},
 		dependencies = { "nvim-treesitter/nvim-treesitter" },
 		opts = {
