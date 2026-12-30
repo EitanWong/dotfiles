@@ -64,9 +64,9 @@ function proj() {
     (( $+commands[fzf] && $+commands[jq] )) || { print -u2 'Orca picker requires fzf and jq.'; return 1; }
     candidates=$(_orca_local_projects) || return 1
     [[ -n $candidates ]] || { print -u2 'No local Orca projects available.'; return 1; }
-    selected=$(fzf --bind='ctrl-e:down,ctrl-p:up' --no-multi --height=80% --layout=reverse --prompt='Orca  › ' --border=rounded --header="$hint" <<< "$candidates") || return 1
+    selected=$(fzf --bind='tab:up,ctrl-e:down,ctrl-p:up' --no-multi --height=80% --layout=reverse --prompt='Orca  › ' --border=rounded --header="$hint" <<< "$candidates") || return 1
   elif (( $# )); then selected=$1
-  elif (( $+commands[fzf] )); then selected=$(_project_find | fzf --bind='ctrl-e:down,ctrl-p:up' --height=60% --layout=reverse --border=rounded --prompt="$picker" --header="$hint")
+  elif (( $+commands[fzf] )); then selected=$(_project_find | fzf --bind='tab:up,ctrl-e:down,ctrl-p:up' --height=60% --layout=reverse --border=rounded --prompt="$picker" --header="$hint")
   else selected=$(_project_find | head -n 1)
   fi
   [[ -n $selected && -d $selected ]] || return 1
@@ -186,7 +186,7 @@ function guide() {
     items+=("$key|$text")
   done
   if command -v fzf >/dev/null 2>&1 && [[ -t 1 && -t 0 ]]; then
-    choice=$(print -rl -- $items | tr '|' '\t' | fzf --height=75% --layout=reverse --border=rounded --tabstop=20 --prompt="$prompt_text" --header="$header" --query="$query") || return 0
+    choice=$(print -rl -- $items | tr '|' '\t' | fzf --height=75% --layout=reverse --border=rounded --tabstop=20 --bind='tab:up,ctrl-e:down,ctrl-p:up' --prompt="$prompt_text" --header="$header" --query="$query") || return 0
     [[ -n $choice ]] && print -r -- $choice
   else
     print -rl -- $items | awk -F '|' -v q="$query" 'index(tolower($0),tolower(q)){printf "%-20s %s\n", $1,$2}'

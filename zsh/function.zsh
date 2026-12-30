@@ -25,7 +25,7 @@ aliases() {
     result=$(print -rl -- "$rows[@]" | FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE='' command fzf \
       --border=rounded --border-label=" $title " --header-first --header="$keys" \
       --tabstop=16 --layout=reverse --no-multi --no-sort --pointer='›' --prompt='› ' \
-      --bind='ctrl-e:down,ctrl-p:up,alt-i:up,alt-e:down' --query="$query") || return 0
+      --bind='tab:up,ctrl-e:down,ctrl-p:up,alt-i:up,alt-e:down' --query="$query") || return 0
     print -r -- "$result"
   else
     for row in "$rows[@]"; do

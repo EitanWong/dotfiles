@@ -44,7 +44,8 @@ ha() {
   fi
   if [[ -z $agent ]]; then
     (( $+commands[fzf] )) || { print -u2 'Run ha codex or ha claude'; return 1; }
-    agent=$(print -rl -- $installed | fzf --bind='ctrl-e:down,ctrl-p:up' --prompt='AI  › ' --header="$header" --reverse) || return 1
+    # Orca sends Ctrl-I as Tab. Override the global toggle+down only in this picker.
+    agent=$(print -rl -- $installed | fzf --bind='tab:up,ctrl-e:down,ctrl-p:up' --prompt='AI  › ' --header="$header" --reverse) || return 1
   fi
   (( $installed[(Ie)$agent] )) || { print -u2 "Available agents: $installed"; return 2; }
   # The other CLIs already read Magpie's per-agent config. agy uses its launcher.

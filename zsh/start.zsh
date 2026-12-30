@@ -106,7 +106,7 @@ fi
 style=(--border=rounded --padding=0,1 --margin=0 --header-first --header="$hint" --border-label=" $title "
   --prompt="$query" --pointer='›' --no-info --no-multi --no-sort --layout=reverse
   --color='fg:-1,bg:-1,fg+:4:bold,bg+:-1,hl:4,hl+:4,pointer:4,prompt:4,label:4,border:8,header:8,spinner:4'
-  --bind='ctrl-e:down,ctrl-p:up,alt-i:up,alt-e:down,ctrl-c:abort,esc:abort')
+  --bind='tab:up,ctrl-e:down,ctrl-p:up,alt-i:up,alt-e:down,ctrl-c:abort,esc:abort')
 [[ -n $NO_COLOR ]] && style+=(--no-color)
 (( COLUMNS < 48 || LINES < 14 )) && style+=(--no-border --padding=0 --header="$hint")
 while true; do

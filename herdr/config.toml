@@ -209,7 +209,7 @@ key = "prefix+f"
 type = "popup"
 width = "84%"
 height = "67%"
-command = 'herdr workspace list | jq -r ".result.workspaces[] | [.workspace_id,.label] | @tsv" | fzf --layout=reverse --bind=ctrl-e:down,ctrl-p:up --header="Ctrl-I/E 选择   Enter 打开   Esc 返回" | cut -f1 | while read -r id; do herdr workspace focus "$id"; done'
+command = 'herdr workspace list | jq -r ".result.workspaces[] | [.workspace_id,.label] | @tsv" | fzf --layout=reverse --bind=tab:up,ctrl-e:down,ctrl-p:up --header="Ctrl-I/E 选择   Enter 打开   Esc 返回" | cut -f1 | while read -r id; do herdr workspace focus "$id"; done'
 description = "Find workspace"
 
 [[keys.command]]
